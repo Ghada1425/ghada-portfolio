@@ -1,4 +1,4 @@
-import { type RefObject } from 'react';
+import { useRef, type RefObject } from 'react';
 import { useStageTimeline } from '../hooks/scroll';
 import { PROJECT_SCREENS } from './brand';
 
@@ -179,13 +179,37 @@ export function ProjectStage({ trigger, sada, grow, note, deps }: { trigger: Ref
   );
 }
 
-/** Phones / tablets: the same compositions, fully drawn, placed inside each case study. */
+/** Phones / tablets: the same compositions inside each case study. SADA builds itself with scroll,
+ *  following the desktop choreography, compressed to the smaller stage. */
 export function ProjectStageStatic({ kind, sada, grow, note }: { kind: 'sada' | 'grow'; sada: SadaLabels; grow: GrowLabels; note?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useStageTimeline(
+    ref,
+    (tl, q) => {
+      if (kind !== 'sada') return;
+      const draw = (sel: string, at: number, dur: number) => tl.fromTo(q(sel), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: dur, ease: 'none' }, at);
+      draw('.ps-thread', 0, 0.16);
+      draw('.ps-park', 0.03, 0.16);
+      draw('.ps-walk', 0.08, 0.14);
+      tl.fromTo(q('.ps-water, .ps-ripple, .ps-tree'), { opacity: 0 }, { opacity: 1, duration: 0.1, stagger: 0.01 }, 0.12);
+      tl.fromTo(q('.ps-sig'), { opacity: 0, scale: 0.4, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.07, stagger: 0.07 }, 0.26);
+      tl.fromTo(q('.ps-chip-1, .ps-chip-2, .ps-chip-3'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.07, stagger: 0.07 }, 0.29);
+      tl.fromTo(q('.ps-ar'), { opacity: 0, scale: 1.15, transformOrigin: '30% 45%' }, { opacity: 1, scale: 1, duration: 0.08 }, 0.5);
+      tl.fromTo(q('.ps-chip-ar'), { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.53);
+      tl.fromTo(q('.ps-scan'), { attr: { y1: 180, y2: 180 } }, { attr: { y1: 282, y2: 282 }, duration: 0.16, ease: 'none' }, 0.53);
+      tl.fromTo(q('.ps-saleel'), { opacity: 0, x: 16 }, { opacity: 1, x: 0, duration: 0.08 }, 0.64);
+      draw('.ps-data', 0.72, 0.16);
+      tl.fromTo(q('.ps-hub'), { opacity: 0, scale: 0.5, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: 0.08 }, 0.86);
+      tl.to({}, { duration: 0.04 }, 0.96);
+    },
+    [kind],
+    { start: 'top 88%', end: 'bottom 38%', scrub: 0.5 },
+  );
   return (
-    <div className={`ps ps-static ps-static-${kind}`} data-reveal aria-hidden="true">
+    <div ref={ref} className={`ps ps-static ps-static-${kind}`} {...(kind === 'sada' ? {} : { 'data-reveal': '' })} aria-hidden="true">
       <div className="ps-frame">
         <svg className="ps-svg ps-thread-svg" viewBox="0 0 600 480">
-          <path className="ps-thread" d={kind === 'sada' ? THREAD_SADA : THREAD_GROW} />
+          <path className="ps-thread" pathLength={1} d={kind === 'sada' ? THREAD_SADA : THREAD_GROW} />
         </svg>
         {kind === 'sada' ? <SadaLayer L={sada} note={note} /> : <GrowLayer L={grow} />}
       </div>

@@ -63,7 +63,7 @@ export function Atmosphere() {
     scene.background = col;
     scene.fog = new THREE.Fog(col, 10, 40);
   }, [scene, col]);
-  const bankSky = useMemo(() => new THREE.Color('#211917'), []);
+  const bankSky = useMemo(() => new THREE.Color('#1b1512'), []);
   useFrame(() => {
     sampleSky(world.t, col);
     if (world.bank > 0) col.lerp(bankSky, world.bank);

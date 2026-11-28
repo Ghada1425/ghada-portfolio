@@ -114,7 +114,7 @@ h3,
   border-radius: 22px;
   background:
     radial-gradient(70% 55% at 50% 30%, rgba(233, 207, 168, 0.07), transparent 70%),
-    linear-gradient(175deg, #241a17, #1c1412);
+    linear-gradient(175deg, #1e1714, #16110f);
   text-align: center;
   transition: border-color 0.4s;
 }
@@ -381,7 +381,7 @@ html[dir='rtl'] .fn-hint {
   position: absolute;
   inset: -12% -8%;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(28, 20, 18, 0.72), rgba(28, 20, 18, 0.35) 60%, transparent);
+  background: radial-gradient(closest-side, rgba(22, 17, 15, 0.72), rgba(22, 17, 15, 0.35) 60%, transparent);
   pointer-events: none;
 }
 
@@ -602,4 +602,25 @@ html:lang(en) .cn-star {
   .wordmark {
     font-size: clamp(38px, 11.4vw, 52px);
   }
+}
+
+/* phones: SADA's map draws itself with scroll, like the desktop stage */
+.ps-static-sada .ps-thread,
+.ps-static-sada .ps-park,
+.ps-static-sada .ps-walk,
+.ps-static-sada .ps-data {
+  stroke-dasharray: 1;
+}
+
+/* experience timeline: both stage markers share one sturdy circle; only the active one glows */
+.xt-marker {
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid color-mix(in srgb, var(--acc) calc(55% + var(--lit) * 45%), var(--nude));
+  background: radial-gradient(circle, color-mix(in srgb, var(--acc) calc(var(--lit) * 16%), var(--night)) 0 60%, var(--night) 100%);
+  justify-self: center;
+  align-self: start;
+  isolation: isolate;
 }

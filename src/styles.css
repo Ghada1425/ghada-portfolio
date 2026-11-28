@@ -7,7 +7,7 @@
   --ivory: #eae0d4;
   --nude: #c9b5a3;
   --mocha: #291e1b;
-  --night: #1c1412;
+  --night: #16110f;
   --brown: #8c6e5c;
   --gold: #ebc79b;
   --goldbrown: #a07e5e;
@@ -16,7 +16,7 @@
 
   /* written every frame by the 3D atmosphere: 0 = light sky, 1 = dark sky */
   --dark: 1;
-  --sky: #1c1412;
+  --sky: #16110f;
   --lamp: 1;
   --progress: 0;
 
@@ -1338,7 +1338,7 @@ html[dir='rtl'] .sd-award-rule {
   height: 610px;
   padding: 9px;
   border-radius: 38px;
-  background: linear-gradient(160deg, #3a2c27, #1c1412 60%);
+  background: linear-gradient(160deg, #3a2c27, #16110f 60%);
   box-shadow: 0 50px 90px -40px rgba(41, 30, 27, 0.55), 0 0 0 1px rgba(41, 30, 27, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transform-style: preserve-3d;
   opacity: 0;
@@ -1900,7 +1900,7 @@ html[dir='rtl'] .ix-name {
   .mdv-frame {
     position: relative;
     padding: 7px;
-    background: linear-gradient(160deg, #3a2c27, #1c1412 60%);
+    background: linear-gradient(160deg, #3a2c27, #16110f 60%);
     box-shadow: 0 40px 70px -40px rgba(41, 30, 27, 0.6);
   }
 
@@ -2343,7 +2343,7 @@ html:lang(en) .pp-d {
 }
 
 .case::backdrop {
-  background: rgba(28, 20, 18, 0.55);
+  background: rgba(22, 17, 15, 0.55);
   backdrop-filter: blur(6px);
 }
 
@@ -2905,7 +2905,7 @@ html:lang(en) .tline-label {
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: #211917;
+  background: #1b1512;
   color: var(--ivory);
   opacity: 0;
   --ink: var(--ivory);
@@ -2917,7 +2917,7 @@ html:lang(en) .tline-label {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: #211917;
+  background: #1b1512;
   -webkit-mask-image: url(/brand/albilad-mask.png);
   mask-image: url(/brand/albilad-mask.png);
   -webkit-mask-repeat: no-repeat;
@@ -3160,7 +3160,7 @@ html[dir='rtl'] .xj-ov-line {
   margin-top: -44px;
   border-radius: 50%;
   border: 1px solid var(--acc);
-  background: #211917;
+  background: #1b1512;
   font-family: var(--f-sans);
   font-size: 11.5px;
   color: var(--acc);
@@ -4165,7 +4165,7 @@ html:lang(en) .ab-statement {
   height: 33px;
   border-radius: 50%;
   border: 1px solid var(--acc);
-  background: #211917;
+  background: #1b1512;
   font-family: var(--f-sans);
   font-size: 11px;
   color: color-mix(in srgb, var(--acc) calc(var(--lit) * 100%), rgba(234, 224, 212, 0.45));
@@ -4762,7 +4762,7 @@ html:lang(en) .ab-statement {
   --ms: 1.6;
   position: absolute;
   inset: 0;
-  background: #211917;
+  background: #1b1512;
   -webkit-mask-image: url(/brand/albilad-mask.png);
   mask-image: url(/brand/albilad-mask.png);
   -webkit-mask-repeat: no-repeat;
@@ -4789,7 +4789,7 @@ html:lang(en) .ab-statement {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: #211917;
+  background: #1b1512;
   opacity: 0;
 }
 
@@ -4800,7 +4800,7 @@ html:lang(en) .ab-statement {
   --ink-soft: #cdbcaa;
   --accent: var(--gold);
   --hair: rgba(235, 199, 155, 0.18);
-  background: #211917;
+  background: #1b1512;
   color: var(--ivory);
   padding: 8vh 0 var(--space);
 }
@@ -4897,7 +4897,7 @@ html:lang(en) .ab-statement {
   height: 35px;
   border-radius: 50%;
   border: 1px solid var(--acc);
-  background: #211917;
+  background: #1b1512;
   font-family: var(--f-sans);
   font-size: 11px;
   color: color-mix(in srgb, var(--acc) calc(var(--lit) * 100%), rgba(234, 224, 212, 0.5));
@@ -5046,7 +5046,7 @@ html:lang(en) .xt-spot {
   height: 34px;
   border-radius: 50%;
   border: 1px solid var(--acc);
-  background: #211917;
+  background: #1b1512;
   font-family: var(--f-sans);
   font-size: 11px;
   color: var(--acc);
@@ -5498,8 +5498,8 @@ html:lang(en) .ci-title {
    nude details, champagne light. Surfaces are lifted browns, never ivory.
    ============================================================ */
 :root {
-  --surface: #241a17;
-  --surface-2: #2b201c;
+  --surface: #1e1714;
+  --surface-2: #251c18;
   --line: rgba(234, 224, 212, 0.14);
   --champagne: #e9cfa8;
 }

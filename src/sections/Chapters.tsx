@@ -794,7 +794,11 @@ export function Experience() {
     tlRef,
     (tl, q) => {
       tl.fromTo(q('.xt-fill'), { scaleY: 0 }, { scaleY: 1, duration: 1, ease: 'none' }, 0);
-      q('.xt-stage').forEach((st, i, all) => tl.fromTo(st, { '--lit': 0 }, { '--lit': 1, duration: 0.12 }, (i / all.length) * 0.85));
+      q('.xt-stage').forEach((st, i, all) => {
+        tl.fromTo(st, { '--lit': 0 }, { '--lit': 1, duration: 0.12 }, (i / all.length) * 0.85);
+        // when the next stage takes the light, this one settles back (still clearly marked)
+        if (i < all.length - 1) tl.to(st, { '--lit': 0.3, duration: 0.1 }, ((i + 1) / all.length) * 0.85);
+      });
     },
     [lang],
     { start: 'top 60%', end: 'bottom 60%' },

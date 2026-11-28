@@ -9,7 +9,7 @@
   --accent: var(--champagne);
   --hair: var(--line);
   --sky: var(--surface);
-  background: linear-gradient(170deg, #261c18, #1c1412 70%);
+  background: linear-gradient(170deg, #201814, #16110f 70%);
   border-inline-start: 1px solid var(--line);
   overscroll-behavior: contain;
 }
@@ -43,7 +43,7 @@
   border-radius: 18px;
   background:
     radial-gradient(60% 70% at 70% 50%, rgba(233, 207, 168, 0.1), transparent 70%),
-    #1a1311;
+    #140f0d;
 }
 
 .cv-svg {
@@ -146,7 +146,7 @@
   padding: 12px clamp(20px, 4.5vw, 56px);
   overflow-x: auto;
   scrollbar-width: none;
-  background: color-mix(in srgb, #1e1613 92%, transparent);
+  background: color-mix(in srgb, #18120f 92%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
