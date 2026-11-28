@@ -624,3 +624,17 @@ html:lang(en) .cn-star {
   align-self: start;
   isolation: isolate;
 }
+
+/* overview row: both stage numbers get the same visible circle */
+.xt-ov-stage.xt-y {
+  --acc: var(--al-y);
+}
+
+.xt-ov-stage.xt-r {
+  --acc: var(--al-r);
+}
+
+.xt-ov-mark {
+  box-sizing: border-box;
+  border-width: 1.5px;
+}
