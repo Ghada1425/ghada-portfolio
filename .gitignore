@@ -1,0 +1,25 @@
+# dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# environment & secrets
+.env
+.env.*
+*.local
+*.pem
+*.key
+
+# local tooling, editors, OS
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+npm-debug.log*
+
+# private documents never belong in the repo
+*.docx
+*.pdf
