@@ -638,3 +638,73 @@ html:lang(en) .cn-star {
   box-sizing: border-box;
   border-width: 1.5px;
 }
+
+/* ---------- Arabic "other projects": the same editorial finish as English ---------- */
+/* project names are Latin: set them in the Latin serif, aligned to the row's start (right) */
+html[dir='rtl'] .pt-name,
+html[dir='rtl'] .pd-name,
+html[dir='rtl'] .cv-name {
+  font-family: var(--f-latin);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-align: right;
+  unicode-bidi: plaintext;
+}
+
+html[dir='rtl'] .pt-name {
+  font-size: clamp(24px, 2.3vw, 34px);
+  line-height: 1.2;
+}
+
+html[dir='rtl'] .pt-head {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+/* Arabic labels read smaller than Latin at the same size — lift them to match */
+html[dir='rtl'] .pt-cat,
+html[dir='rtl'] .pd-cat {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+html[dir='rtl'] .pd-rows dt {
+  font-size: 13.5px;
+}
+
+html[dir='rtl'] .pd-rows dd {
+  font-size: 1.02em;
+  line-height: 1.9;
+}
+
+html[dir='rtl'] .pd-count {
+  direction: rtl;
+}
+
+/* experience overview: two stages stay side by side on phones, joined by the line */
+@media (max-width: 640px) {
+  .xt-ov-track {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .xt-ov-line {
+    display: block;
+    top: 18px;
+    left: 25%;
+    right: 25%;
+  }
+
+  .xt-ov-stage {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .xt-ov-name {
+    font-size: clamp(15px, 4.4vw, 18px);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+}
