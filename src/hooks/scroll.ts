@@ -87,7 +87,7 @@ export function useStageTimeline(
           trigger: el,
           start: opts.start ?? 'top top',
           end: opts.end ?? 'bottom bottom',
-          scrub: prefersReduced() ? true : opts.scrub ?? 0.6,
+          scrub: prefersReduced() ? true : opts.scrub ?? 1,
         },
       });
       // a cleanup returned by build runs when the context is reverted

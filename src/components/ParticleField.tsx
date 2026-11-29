@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
-import { PointRenderer, rng, tube, torus, sphere, box, disc, scatter, fit, type Cloud, type V3 } from './PointCloud';
+import { PointRenderer, rng, tube, torus, sphere, box, disc, scatter, fit, buildMesh, type Cloud, type Mesh, type V3 } from './PointCloud';
 
 /**
  * PRINCIPLES — thousands of soft points that assemble into one clear 3D figure per principle and
@@ -85,7 +85,7 @@ const smooth = (a: number, b: number, v: number) => {
 
 export default function ParticleField({ api }: { api: Ref<FieldApi>; centers?: number[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const state = useRef<{ p: number; R: PointRenderer | null; data: ReturnType<typeof formations> | null; idle: number }>({ p: 0, R: null, data: null, idle: 0 });
+  const state = useRef<{ p: number; R: PointRenderer | null; data: ReturnType<typeof formations> | null; meshes: Mesh[]; idle: number }>({ p: 0, R: null, data: null, meshes: [], idle: 0 });
 
   const draw = () => {
     const s = state.current;
@@ -100,7 +100,7 @@ export default function ParticleField({ api }: { api: Ref<FieldApi>; centers?: n
     const yaw = -0.35 + local * 0.7;
     const pitch = seg === 4 ? 0.42 : seg === 3 ? 0.22 : 0.12;
     const scale = Math.min(s.R.w * (mobile ? 0.42 : 0.3), s.R.h * 0.46);
-    s.R.draw(from, to, k, { yaw, pitch, scale, alpha: seg === 0 && local < 0.05 ? local / 0.05 : 1 });
+    s.R.draw(from, to, k, { yaw, pitch, scale, alpha: seg === 0 && local < 0.05 ? local / 0.05 : 1 }, seg > 0 ? s.meshes[seg - 1] : undefined, s.meshes[seg]);
   };
 
   useImperativeHandle(api, () => ({
@@ -118,6 +118,8 @@ export default function ParticleField({ api }: { api: Ref<FieldApi>; centers?: n
     const s = state.current;
     s.R = new PointRenderer(c, n, 5);
     s.data = formations(n);
+    // a woven wireframe for each finished figure (a subset of points, nearest neighbours)
+    s.meshes = s.data.figs.map((f) => buildMesh(f, mobile ? 420 : 760, 2, mobile ? 0.3 : 0.24));
     const fitSize = () => {
       s.R?.resize();
       draw();

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useStageTimeline, prefersReduced } from '../hooks/scroll';
-import { PointRenderer, rng, lathe, torus, tube, disc, box, scatter, fit, type Cloud, type V3 } from './PointCloud';
+import { PointRenderer, rng, lathe, torus, tube, disc, box, scatter, fit, buildMesh, type Cloud, type Mesh, type V3 } from './PointCloud';
 
 /**
  * Three recognitions as generative digital sculptures. Each one follows the same scroll-driven
@@ -86,21 +86,22 @@ function Sculpture({ idx }: { idx: number }) {
   return <canvas className="tro-canvas" data-idx={idx} aria-hidden="true" />;
 }
 
-type Rig = { R: PointRenderer; from: Cloud; to: Cloud; t: number; idle: number };
+type Rig = { R: PointRenderer; from: Cloud; to: Cloud; mesh: Mesh; t: number; idle: number };
 function makeRig(c: HTMLCanvasElement): Rig {
   const idx = Number(c.dataset.idx);
   const n = window.innerWidth < 640 ? 1100 : 1700;
   const R = new PointRenderer(c, n, 7 + idx);
   R.resize();
   const r = rng(55 + idx);
-  return { R, from: fit(scatter(n, r, 1.2, 1.2, 0.8), n, r), to: shapeFor(idx, n), t: 0, idle: 0 };
+  const to = shapeFor(idx, n);
+  return { R, from: fit(scatter(n, r, 1.2, 1.2, 0.8), n, r), to, mesh: buildMesh(to, n < 1500 ? 420 : 640, 2, 0.24), t: 0, idle: 0 };
 }
 function drawRig(g: Rig) {
   const k = smooth(0.08, 0.72, g.t);
   // a gentle sway, never edge-on: flat forms (the medal) always face the viewer
   const yaw = (g.t - 0.5) * 0.6 + Math.sin(g.idle) * 0.3;
   const scale = Math.min(g.R.w * 0.42, g.R.h * 0.44);
-  g.R.draw(g.from, g.to, k, { yaw, pitch: 0.16, scale, cy: g.R.h * 0.52, alpha: smooth(0, 0.12, g.t) * (0.85 + 0.25 * smooth(0.75, 0.95, g.t)) });
+  g.R.draw(g.from, g.to, k, { yaw, pitch: 0.16, scale, cy: g.R.h * 0.52, alpha: smooth(0, 0.12, g.t) * (0.85 + 0.25 * smooth(0.75, 0.95, g.t)) }, undefined, g.mesh);
 }
 
 export default function Trophies({ items, label }: { items: M[]; label: string }) {

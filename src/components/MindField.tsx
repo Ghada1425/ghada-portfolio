@@ -23,10 +23,11 @@ const smooth = (a: number, b: number, v: number) => {
 };
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
-type Node = { x: number; y: number; z: number; ax: number; ay: number; az: number; fx: number; fy: number; fz: number; ph: number; delay: number; lit: boolean };
+type Node = { x: number; y: number; z: number; ax: number; ay: number; az: number; fx: number; fy: number; fz: number; ph: number; delay: number; lit: boolean; deep: boolean };
 
 function makeNodes(n: number, mobile: boolean): Node[] {
   const r = rng(41);
+  const deepCount = mobile ? 8 : 16;
   const sx = mobile ? 0.95 : 1.8, sy = mobile ? 1.45 : 0.98;
   const out: Node[] = [];
   while (out.length < n) {
@@ -40,6 +41,19 @@ function makeNodes(n: number, mobile: boolean): Node[] {
       ph: r() * Math.PI * 2,
       delay: r(),
       lit: r() < 0.12,
+      deep: false,
+    });
+  }
+  // a second, deeper layer: smaller and fainter, it fills in as the visitor begins to scroll
+  for (let i = 0; i < deepCount; i++) {
+    out.push({
+      x: (r() * 2 - 1) * sx * 1.25, y: (r() * 2 - 1) * sy * 1.15, z: 1.2 + r() * 0.9,
+      ax: 0.06 + r() * 0.08, ay: 0.05 + r() * 0.07, az: 0.04 + r() * 0.06,
+      fx: 0.03 + r() * 0.05, fy: 0.03 + r() * 0.05, fz: 0.02 + r() * 0.04,
+      ph: r() * Math.PI * 2,
+      delay: r(),
+      lit: false,
+      deep: true,
     });
   }
   return out;
@@ -81,7 +95,9 @@ export default function MindField({ drive }: { drive: MindDrive }) {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
       const p = clamp(drive.p);
-      const conv = ease(smooth(0.05, 0.75, p));
+      // the journey: first the structure grows richer (deeper layer, longer reach), then it gathers into a line
+      const rich = smooth(0, 0.3, p);
+      const conv = ease(smooth(0.3, 0.85, p));
       const appear = smooth(0.2, 1.8, time);
       const connect = smooth(1.2, 4.2, time);
       // camera: slow orbit + scroll-driven turn + a breath of pointer parallax
@@ -114,12 +130,13 @@ export default function MindField({ drive }: { drive: MindDrive }) {
         const d = Math.hypot((px - ox) / nameRX, (py - oy) / nameRY);
         const band = Math.abs(py - h * (mobile ? 0.6 : 0.62)) / (h * 0.06);
         const depth = clamp((1.3 - z2) / 2.6);
-        const m = (0.15 + 0.85 * smooth(0.65, 1.25, d)) * (0.45 + 0.55 * smooth(0.4, 1.1, band)) * (0.35 + 0.65 * depth);
+        const layer = q.deep ? 0.25 + 0.55 * rich : 1;
+        const m = (0.15 + 0.85 * smooth(0.65, 1.25, d)) * (0.45 + 0.55 * smooth(0.4, 1.1, band)) * (0.35 + 0.65 * depth) * layer;
         P.push({ x, y, z, px, py, s, m });
       }
 
       // connections: present only while two nodes are close; strength follows distance (no popping)
-      const near = mobile ? 0.55 : 0.5, far = mobile ? 0.95 : 0.85;
+      const near = (mobile ? 0.55 : 0.5) + rich * 0.08, far = (mobile ? 0.95 : 0.85) + rich * 0.2;
       g.lineWidth = 0.6;
       g.strokeStyle = '#efe2cf';
       for (let i = 0; i < n; i++) {
@@ -130,7 +147,11 @@ export default function MindField({ drive }: { drive: MindDrive }) {
           if (dist > far) continue;
           const strength = 1 - smooth(near, far, dist);
           const reveal = clamp((connect - Math.min(nodes[i].delay, nodes[j].delay) * 0.5) / 0.5);
-          const alpha = 0.2 * strength * reveal * Math.min(a.m, b.m) * appear * (1 - conv * 0.7);
+          // keep the name clear: a link whose middle passes behind the title is dimmed
+          const mx = (a.px + b.px) / 2, my = (a.py + b.py) / 2;
+          const behind = 0.15 + 0.85 * smooth(0.7, 1.2, Math.hypot((mx - ox) / nameRX, (my - oy) / nameRY));
+          // while gathering, the web dissolves so only the single line remains
+          const alpha = 0.2 * strength * reveal * Math.min(a.m, b.m) * appear * behind * (1 - smooth(0, 0.35, conv));
           if (alpha < 0.004) continue;
           g.globalAlpha = alpha;
           g.beginPath();

@@ -136,10 +136,49 @@ export function fit(c: Cloud, n: number, r: () => number): Cloud {
 }
 
 /* ------------------------------------------------------------------ */
+/* mesh: a light wireframe that gives each form its structure          */
+/* ------------------------------------------------------------------ */
+export type Mesh = Uint16Array; // pairs of point indices
+
+/**
+ * Link the first `m` points of a finished form to their nearest neighbours (within maxD),
+ * so the cloud reads as a woven, glassy mesh. Indices are shared by every form, which is
+ * what lets the mesh travel with the points while they morph.
+ */
+export function buildMesh(c: Cloud, m: number, k = 2, maxD = 0.22): Mesh {
+  const n = Math.min(m, c.length);
+  const pairs: number[] = [];
+  const seen = new Set<number>();
+  for (let i = 0; i < n; i++) {
+    const a = c[i];
+    const best: [number, number][] = [];
+    for (let j = 0; j < n; j++) {
+      if (j === i) continue;
+      const b = c[j];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      if (d > maxD) continue;
+      best.push([d, j]);
+    }
+    best.sort((x, y) => x[0] - y[0]);
+    for (const [, j] of best.slice(0, k)) {
+      const key = i < j ? i * 65536 + j : j * 65536 + i;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      pairs.push(i, j);
+    }
+  }
+  return Uint16Array.from(pairs);
+}
+
+/* ------------------------------------------------------------------ */
 /* renderer                                                            */
 /* ------------------------------------------------------------------ */
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const smoothstep = (a: number, b: number, v: number) => {
+  const t = clamp((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
 
 export type View = { yaw: number; pitch: number; scale: number; cx?: number; cy?: number; alpha?: number };
 
@@ -172,7 +211,12 @@ export class PointRenderer {
   }
 
   /** draw `from` morphing into `to` at k (0→1), seen from `view` */
-  draw(from: Cloud, to: Cloud, k: number, view: View) {
+  px = new Float32Array(0);
+  py = new Float32Array(0);
+  pa = new Float32Array(0);
+
+  /** draw `from` morphing into `to`; optional meshes fade out (from) and in (to) as the form completes */
+  draw(from: Cloud, to: Cloud, k: number, view: View, meshFrom?: Mesh, meshTo?: Mesh) {
     const g = this.g;
     if (!g || !this.w) return;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -185,6 +229,11 @@ export class PointRenderer {
     const S = view.scale;
     const A = view.alpha ?? 1;
     const f = 3.4;
+    if (this.px.length !== this.n) {
+      this.px = new Float32Array(this.n);
+      this.py = new Float32Array(this.n);
+      this.pa = new Float32Array(this.n);
+    }
     for (let i = 0; i < this.n; i++) {
       const t = ease(clamp((k - this.delay[i] * 0.35) / 0.65));
       const a = from[i], b = to[i];
@@ -203,7 +252,28 @@ export class PointRenderer {
       const size = (0.7 + this.seedSize[i] * 0.9) * (0.75 + p * 0.35);
       g.globalAlpha = A * (0.13 + depth * 0.38) * (0.6 + this.seedSize[i] * 0.4);
       g.fillRect(px - size / 2, py - size / 2, size, size);
+      this.px[i] = px;
+      this.py[i] = py;
+      this.pa[i] = 0.35 + depth * 0.65;
     }
+    // the wireframe: the previous form's mesh dissolves as points leave, the new one weaves in at the end
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = '#efe2cf';
+    g.lineWidth = 0.5;
+    const mesh = (m: Mesh | undefined, amount: number) => {
+      if (!m || amount <= 0.01) return;
+      g.globalAlpha = A * 0.24 * amount;
+      g.beginPath();
+      for (let e = 0; e < m.length; e += 2) {
+        const i = m[e], j = m[e + 1];
+        if (this.pa[i] < 0.5 && this.pa[j] < 0.5) continue; // the far side stays quiet
+        g.moveTo(this.px[i], this.py[i]);
+        g.lineTo(this.px[j], this.py[j]);
+      }
+      g.stroke();
+    };
+    mesh(meshFrom, 1 - smoothstep(0, 0.22, k));
+    mesh(meshTo, smoothstep(0.72, 1, k));
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
   }

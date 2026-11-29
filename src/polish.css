@@ -1136,3 +1136,37 @@ html[dir='rtl'] .pd-count {
 .fn-sat-2 {
   fill: rgba(243, 223, 192, 0.6);
 }
+
+/* hero name: a touch smaller, more balanced */
+:root {
+  --fs-mark: clamp(28px, 3.9vw, 66px);
+}
+
+@media (max-width: 640px) {
+  .wordmark {
+    font-size: clamp(31px, 9.2vw, 42px);
+  }
+}
+
+/* calmer pacing: more scroll room for each moment */
+.ci {
+  height: 150vh;
+  height: 150svh;
+}
+
+.cn {
+  height: 360vh;
+  height: 360svh;
+}
+
+@media (max-width: 640px) {
+  .ci {
+    height: 125vh;
+    height: 125svh;
+  }
+
+  .cn {
+    height: 310vh;
+    height: 310svh;
+  }
+}
