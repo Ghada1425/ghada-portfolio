@@ -4,8 +4,8 @@ import { PointRenderer, rng, tube, torus, sphere, box, disc, scatter, fit, type 
 /**
  * PRINCIPLES — thousands of soft points that assemble into one clear 3D figure per principle and
  * then morph into the next, driven by a single scroll value p (0→1). Five equal chapters; in each:
- *   0.00–0.45  points travel from the previous figure (or a loose cloud) into this one
- *   0.45–0.95  the figure is complete and holds — the principle's text shows only in this window
+ *   0.04–0.60  points travel from the previous figure (or a loose cloud) into this one
+ *   0.60–0.95  the figure is complete and holds — the principle's text shows only in this window
  * Rendering is a pure function of p (plus a very slow idle turn), so it reverses exactly.
  *
  *   01 Curiosity  — a question mark
@@ -93,10 +93,11 @@ export default function ParticleField({ api }: { api: Ref<FieldApi>; centers?: n
     const { seg, local } = phase(s.p);
     const from = seg === 0 ? s.data.start : s.data.figs[seg - 1];
     const to = s.data.figs[seg];
-    const k = smooth(0, 0.45, local);
+    // assemble progressively over most of the stage, then hold the finished figure
+    const k = smooth(0.04, 0.6, local);
     const mobile = s.R.w < 640;
     // a gentle scroll-driven turn so each figure reads as 3D, plus a very slow idle drift
-    const yaw = -0.4 + local * 0.8 + Math.sin(s.idle) * 0.22;
+    const yaw = -0.35 + local * 0.7;
     const pitch = seg === 4 ? 0.42 : seg === 3 ? 0.22 : 0.12;
     const scale = Math.min(s.R.w * (mobile ? 0.42 : 0.3), s.R.h * 0.46);
     s.R.draw(from, to, k, { yaw, pitch, scale, alpha: seg === 0 && local < 0.05 ? local / 0.05 : 1 });
@@ -124,28 +125,8 @@ export default function ParticleField({ api }: { api: Ref<FieldApi>; centers?: n
     fitSize();
     const ro = new ResizeObserver(fitSize);
     ro.observe(c);
-    // slow idle rotation only while the canvas is on screen
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let raf = 0, visible = false, last = performance.now();
-    const loop = (now: number) => {
-      s.idle += Math.min(0.05, (now - last) / 1000) * 0.45;
-      last = now;
-      draw();
-      raf = visible ? requestAnimationFrame(loop) : 0;
-    };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting && !reduced;
-      if (visible && !raf) {
-        last = performance.now();
-        raf = requestAnimationFrame(loop);
-      }
-    });
-    io.observe(c);
-    return () => {
-      ro.disconnect();
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
+    // motion is scroll-only: the figure is redrawn whenever the scroll position changes
+    return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

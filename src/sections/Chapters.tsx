@@ -37,16 +37,17 @@ export function Opening() {
   const mind = useRef<MindDrive>({ p: 0 }).current;
   useStageTimeline(ref, (tl, q) => {
     const proxy = { p: 0 };
-    tl.to(q('.op-cue'), { opacity: 0, duration: 0.04 }, 0)
+    // explicit start values: the intro fade-ins may still be at 0 when this timeline is built
+    tl.fromTo(q('.op-cue'), { opacity: 1 }, { opacity: 0, duration: 0.04 }, 0)
       // the network behind the name gathers into one thread, then hands over to the sentence
       .fromTo(mind, { p: 0 }, { p: 1, duration: 0.5, ease: 'none' }, 0)
-      .to(q('.mind'), { opacity: 0, duration: 0.12 }, 0.5)
+      .fromTo(q('.mind'), { opacity: 1 }, { opacity: 0, duration: 0.12, immediateRender: false }, 0.5)
       // the sentence beneath the signature travels along its curve — scroll is the only engine
       .to(proxy, { p: 1, duration: 0.56, onUpdate: () => wave.current?.(proxy.p) }, 0.02)
-      .to(q('.op-wave'), { opacity: 0, duration: 0.06 }, 0.54)
+      .fromTo(q('.op-wave'), { opacity: 1 }, { opacity: 0, duration: 0.06, immediateRender: false }, 0.54)
       // morning: a low warmth gathers at the horizon…
       .fromTo(q('.dawn-horizon'), { opacity: 0, yPercent: 30 }, { opacity: 1, yPercent: 0, duration: 0.14, ease: 'sine.out' }, 0.52)
-      .to(q('.op-id'), { opacity: 0, y: -18, filter: 'blur(4px)', duration: 0.12 }, 0.6)
+      .fromTo(q('.op-id'), { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -18, filter: 'blur(4px)', duration: 0.12, immediateRender: false }, 0.6)
       // …then rises and diffuses through the room
       .fromTo(q('.dawn-haze'), { opacity: 0, yPercent: 60, scaleY: 0.6 }, { opacity: 1, yPercent: 0, scaleY: 1, duration: 0.2, ease: 'sine.inOut' }, 0.6)
       .fromTo(q('.dawn-shadow'), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.66)
@@ -1209,7 +1210,7 @@ export function Principles() {
       const { seg, local } = phase(p);
       items.forEach((it, i) => {
         let o = 0;
-        if (i === seg) o = Math.min(1, Math.max(0, (local - 0.5) / 0.07)) * (i < items.length - 1 ? Math.min(1, Math.max(0, (0.95 - local) / 0.05)) : 1);
+        if (i === seg) o = Math.min(1, Math.max(0, (local - 0.62) / 0.06)) * (i < items.length - 1 ? Math.min(1, Math.max(0, (0.95 - local) / 0.05)) : 1);
         it.style.opacity = o.toFixed(3);
         it.style.transform = `translateY(${((1 - o) * 18).toFixed(1)}px)`;
         it.style.visibility = o > 0.01 ? 'visible' : 'hidden';
@@ -1224,7 +1225,7 @@ export function Principles() {
     render(0);
     tl.fromTo(q('.pp-head'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.04 }, 0);
     tl.to(proxy, { p: 1, duration: 1, ease: 'none', onUpdate: () => render(proxy.p) }, 0);
-  }, [lang]);
+  }, [lang], { scrub: 1.1 });
   return (
     <Chapter id="principles" label={pr.kicker} sectionRef={ref}>
       <div className="stage pp-stage">
@@ -1281,32 +1282,45 @@ export function Finale() {
         const rtl = document.documentElement.dir === 'rtl';
         svg.setAttribute('viewBox', `0 0 ${sb.width} ${sb.height}`);
         const lineH = parseFloat(getComputedStyle(title).lineHeight) || 60;
-        const ex = rtl ? tb.right - sb.left + 26 : tb.left - sb.left - 26;
-        const ey = tb.top - sb.top + lineH * 0.55;
-        const sx = rtl ? sb.width * 0.92 : sb.width * 0.08;
-        const sy = -20;
-        const c1x = rtl ? sb.width * 0.2 : sb.width * 0.8;
-        trail.setAttribute('d', `M ${sx.toFixed(1)} ${sy} C ${c1x.toFixed(1)} ${(sb.height * 0.18).toFixed(1)}, ${(ex + (rtl ? 160 : -160)).toFixed(1)} ${(ey - 140).toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+        let ex = rtl ? tb.right - sb.left + 26 : tb.left - sb.left - 26;
+        let ey = tb.top - sb.top + lineH * 0.55;
+        // no room beside the title (phones): rest just above its first line, inside the screen
+        if (ex > sb.width - 16 || ex < 16) {
+          ex = rtl ? tb.right - sb.left - 14 : tb.left - sb.left + 14;
+          ey = tb.top - sb.top - 14;
+        }
+        // a long arc through the open middle of the screen: in from the far side, low, then up to the title
+        const far = (v: number) => (rtl ? sb.width * (1 - v) : sb.width * v);
+        const sx = far(0.94), sy = sb.height * 0.3;
+        const c1x = far(0.62), c1y = sb.height * 1.02;
+        // the last stretch rises through the margin beside the title, never across its words
+        const c2x = ex + (rtl ? 18 : -18), c2y = ey + sb.height * 0.45;
+        trail.setAttribute('d', `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
       };
       layout();
+      const orbit = orb.querySelector<SVGGElement>('.fn-orbit');
       const place = (f: number) => {
         const len = trail.getTotalLength();
         const pt = trail.getPointAtLength(len * f);
-        orb.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+        // the orb turns with the scroll as it travels, and settles still on arrival
+        orb.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${(0.85 + f * 0.3).toFixed(3)})`);
+        orbit?.setAttribute('transform', `rotate(${(-18 + f * 900).toFixed(1)}) scale(1 ${(0.75 + 0.25 * Math.sin(f * Math.PI * 3)).toFixed(3)})`);
         trail.style.strokeDashoffset = String(1 - f);
       };
       const reduced = prefersReduced();
       const s = { f: reduced ? 1 : 0 };
       place(s.f);
       if (reduced) return;
+      // travel (long, scroll-paced) → slow arrival → spotlight → details
       tl.fromTo(orb, { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0)
-        .to(s, { f: 1, duration: 0.42, ease: 'power2.out', onUpdate: () => place(s.f) }, 0.02)
-        .fromTo(q('.fn-spot'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.12, ease: 'sine.out' }, 0.42)
-        .fromTo(q('.fn .kicker, .fn-title'), { opacity: 0.18 }, { opacity: 1, duration: 0.1, stagger: 0.02 }, 0.44)
-        .to(q('.fn-trail'), { opacity: 0.25, duration: 0.1 }, 0.5)
-        .fromTo(q('.fn-body'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.08 }, 0.56)
-        .fromTo(q('.fn-rows li'), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.08, stagger: 0.06 }, 0.62)
-        .to({}, { duration: 0.12 }, 0.88);
+        .to(s, { f: 0.86, duration: 0.4, ease: 'sine.inOut', onUpdate: () => place(s.f) }, 0.02)
+        .to(s, { f: 1, duration: 0.16, ease: 'power3.out', onUpdate: () => place(s.f) }, 0.42)
+        .fromTo(q('.fn-spot'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.1, ease: 'sine.out' }, 0.6)
+        .fromTo(q('.fn .kicker, .fn-title'), { opacity: 0.18 }, { opacity: 1, duration: 0.08, stagger: 0.02 }, 0.61)
+        .to(q('.fn-trail'), { opacity: 0.22, duration: 0.08 }, 0.66)
+        .fromTo(q('.fn-body'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.07 }, 0.7)
+        .fromTo(q('.fn-rows li'), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.07, stagger: 0.05 }, 0.75)
+        .to({}, { duration: 0.08 }, 0.92);
       window.addEventListener('resize', layout);
       return () => window.removeEventListener('resize', layout);
     },
@@ -1370,7 +1384,12 @@ export function Finale() {
         </defs>
         <path className="fn-trail" pathLength={1} />
         <g className="fn-orb">
-          <circle r="34" fill="url(#fn-orb)" />
+          <circle className="fn-orb-glow" r="34" fill="url(#fn-orb)" />
+          <g className="fn-orbit">
+            <ellipse rx="22" ry="8" />
+            <circle className="fn-sat" cx="22" cy="0" r="2.2" />
+            <circle className="fn-sat fn-sat-2" cx="-22" cy="0" r="1.5" />
+          </g>
           <circle r="4.5" fill="#fff6e8" />
         </g>
       </svg>

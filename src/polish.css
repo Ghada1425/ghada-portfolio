@@ -1098,3 +1098,41 @@ html[dir='rtl'] .pd-count {
     max-width: 130px;
   }
 }
+
+/* principles: about two screens of scroll per figure, so each one builds and then rests */
+.ch-principles {
+  height: 1100vh;
+}
+
+@media (max-width: 640px) {
+  .ch-principles {
+    height: 900vh;
+  }
+}
+
+/* contact orb: a longer approach and a small orbit that turns with scroll */
+.fn-arrive {
+  height: 420vh;
+  height: 420svh;
+}
+
+@media (max-width: 640px) {
+  .fn-arrive {
+    height: 360vh;
+    height: 360svh;
+  }
+}
+
+.fn-orbit ellipse {
+  fill: none;
+  stroke: rgba(243, 223, 192, 0.55);
+  stroke-width: 0.8;
+}
+
+.fn-sat {
+  fill: #f3dfc0;
+}
+
+.fn-sat-2 {
+  fill: rgba(243, 223, 192, 0.6);
+}
