@@ -25,13 +25,17 @@ export function LangProvider({ children }: { children: ReactNode }) {
     html.dir = lang === 'ar' ? 'rtl' : 'ltr';
     world.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title = lang === 'ar' ? 'غاده العايدي — Ghada Alaidi' : 'Ghada Alaidi — غاده العايدي';
-    try {
-      localStorage.setItem('lang', lang);
-    } catch {
-      /* ignore */
-    }
   }, [lang]);
-  return <LangCtx.Provider value={{ lang, t: COPY[lang], setLang }}>{children}</LangCtx.Provider>;
+  // a language is remembered only once the visitor actually chooses one
+  const choose = (l: Lang) => {
+    try {
+      localStorage.setItem('lang', l);
+    } catch {
+      /* storage unavailable */
+    }
+    setLang(l);
+  };
+  return <LangCtx.Provider value={{ lang, t: COPY[lang], setLang: choose }}>{children}</LangCtx.Provider>;
 }
 
 export function useLang() {

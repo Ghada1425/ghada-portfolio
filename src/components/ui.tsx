@@ -92,10 +92,75 @@ export function WaveSentence({ api }: { api: { current: ((p: number) => void) | 
  * The Arabic wordmark. Kashida extensions are real tatweel joins (U+0640) placed only between
  * connecting letters, rendered in the same face — the lettering itself lengthens; nothing is scaled.
  */
+/**
+ * The Arabic name types itself from right to left. The word is always rendered whole, so every
+ * letter keeps its true connected shape; a clip uncovers it one keystroke at a time (letters take a
+ * keystroke each, the kashida extensions glide), with a fine caret at the edge.
+ */
 export function Wordmark({ text, label }: { text: string; label: string }) {
+  const inner = useRef<HTMLSpanElement>(null);
+  const caret = useRef<HTMLSpanElement>(null);
+  const [typing, setTyping] = useState(true);
+  useEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setTyping(false);
+      return;
+    }
+    let timer = 0;
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      const node = el.firstChild;
+      if (!node || node.nodeType !== 3) return setTyping(false);
+      const box = el.getBoundingClientRect();
+      const chars = Array.from(text);
+      // left edge of the typed (right-hand) part after each keystroke
+      const stops: { x: number; dt: number }[] = [];
+      let offset = 0;
+      chars.forEach((ch) => {
+        offset += ch.length;
+        const r = document.createRange();
+        r.setStart(node, 0);
+        r.setEnd(node, offset);
+        const rects = Array.from(r.getClientRects());
+        const left = rects.length ? Math.min(...rects.map((q) => q.left)) : box.right;
+        stops.push({ x: Math.max(0, left - box.left), dt: ch === 'ـ' ? 22 : ch === ' ' ? 170 : 105 });
+      });
+      let i = 0;
+      const step = () => {
+        if (cancelled) return;
+        if (i >= stops.length) {
+          el.style.clipPath = 'inset(-20% 0 -40% 0)';
+          caret.current?.classList.add('done');
+          setTyping(false);
+          return;
+        }
+        const x = stops[i].x;
+        el.style.clipPath = `inset(-20% 0 -40% ${x}px)`;
+        if (caret.current) caret.current.style.left = `${x}px`;
+        timer = window.setTimeout(step, stops[i].dt);
+        i++;
+      };
+      el.style.clipPath = `inset(-20% 0 -40% ${box.width}px)`;
+      if (caret.current) caret.current.style.left = `${box.width}px`;
+      timer = window.setTimeout(step, 520);
+    };
+    const fonts = document.fonts?.load ? document.fonts.load('80px Amiri').catch(() => undefined) : Promise.resolve();
+    fonts.then(() => requestAnimationFrame(run));
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [text]);
   return (
-    <h1 className="wordmark" aria-label={label}>
-      <span aria-hidden="true">{text}</span>
+    <h1 className={`wordmark ${typing ? 'is-typing' : ''}`} aria-label={label}>
+      <span className="wm-type" aria-hidden="true">
+        <span ref={inner} className="wm-ink">{text}</span>
+        <span ref={caret} className="wm-caret" />
+      </span>
     </h1>
   );
 }
@@ -114,7 +179,8 @@ export function Signature({ text = SIGNATURE_LATIN, className = '' }: { text?: s
       const t = textRef.current;
       if (t) {
         const bb = t.getBBox();
-        const top = bb.y + bb.height * 0.08, bot = bb.y + bb.height * 0.95;
+        // reach well past the glyph box: script capitals (the G) rise above the font's ascent
+        const top = bb.y - bb.height * 0.25, bot = bb.y + bb.height * 1.1;
         const step = 11;
         let d = `M ${(bb.x - 6).toFixed(1)} ${((top + bot) / 2).toFixed(1)}`;
         let up = true;
@@ -136,9 +202,9 @@ export function Signature({ text = SIGNATURE_LATIN, className = '' }: { text?: s
     };
   }, []);
   return (
-    <svg className={`signature ${go ? 'draw' : ''} ${className}`} viewBox="0 0 640 170" lang="en" direction="ltr" role="img" aria-label={text}>
+    <svg className={`signature ${go ? 'draw' : ''} ${className}`} viewBox="0 -30 640 210" lang="en" direction="ltr" role="img" aria-label={text}>
       <defs>
-        <mask id={`pen-${id}`} maskUnits="userSpaceOnUse" x="-20" y="-40" width="680" height="250">
+        <mask id={`pen-${id}`} maskUnits="userSpaceOnUse" x="-80" y="-140" width="800" height="440">
           {pen && <path className="sig-pen" d={pen} pathLength={1} />}
         </mask>
       </defs>

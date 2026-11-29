@@ -1,90 +1,105 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
+import { PointRenderer, rng, tube, torus, sphere, box, disc, scatter, fit, type Cloud, type V3 } from './PointCloud';
 
 /**
- * A field of fine points that gathers into one formation per principle, driven only by scroll
- * progress (0→1). Scrolling back undoes every formation. Canvas 2D, no assets.
+ * PRINCIPLES — thousands of soft points that assemble into one clear 3D figure per principle and
+ * then morph into the next, driven by a single scroll value p (0→1). Five equal chapters; in each:
+ *   0.00–0.45  points travel from the previous figure (or a loose cloud) into this one
+ *   0.45–0.95  the figure is complete and holds — the principle's text shows only in this window
+ * Rendering is a pure function of p (plus a very slow idle turn), so it reverses exactly.
  *
- * 01 curiosity — a loose open field      02 analysis — ordered columns
- * 03 creativity — an endless loop        04 execution — a closed ring
- * 05 impact — everything draws to one point and a thin vertical line (the lamp's cord)
+ *   01 Curiosity  — a question mark
+ *   02 Analysis   — a magnifying glass
+ *   03 Creativity — an endless knot
+ *   04 Execution  — a staircase, built step by step
+ *   05 Impact     — a sphere sending out rings
  */
 export type FieldApi = { set: (p: number) => void };
+export const PRINCIPLE_COUNT = 5;
 
-const N = 1400;
-type Pt = [number, number];
-
-function rng(seed: number) {
-  return () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+export function phase(p: number) {
+  const x = Math.min(PRINCIPLE_COUNT - 1e-6, Math.max(0, p) * PRINCIPLE_COUNT);
+  const seg = Math.floor(x);
+  return { seg, local: x - seg };
 }
 
-function shapes(): Pt[][] {
-  const r = rng(11);
-  const field: Pt[] = [];
-  const cols: Pt[] = [];
-  const loop: Pt[] = [];
-  const ring: Pt[] = [];
-  const point: Pt[] = [];
-  const heights = [0.35, 0.6, 0.45, 0.85, 0.7, 1, 0.55];
-  for (let i = 0; i < N; i++) {
-    const u = r(), v = r(), w = r();
-    // a wide, loose cloud — denser in the middle
-    field.push([(u * 2 - 1) * 1.05, (v * 2 - 1) * 0.5 * (0.6 + 0.4 * Math.cos((u * 2 - 1) * 1.2))]);
-    // columns of different heights rising from a baseline
-    const c = i % heights.length;
-    const cx = -0.78 + (c / (heights.length - 1)) * 1.56;
-    cols.push([cx + (u - 0.5) * 0.12, 0.42 - v * heights[c] * 0.9]);
-    // lemniscate (infinity), with a soft thickness
-    const t = (i / N) * Math.PI * 2;
-    const d = 1 + Math.sin(t) ** 2;
-    loop.push([(Math.cos(t) / d) * 0.95 + (u - 0.5) * 0.05, ((Math.sin(t) * Math.cos(t)) / d) * 0.95 + (v - 0.5) * 0.05]);
-    // a closed ring
-    const a = (i / N) * Math.PI * 2;
-    const rr = 0.42 + (w - 0.5) * 0.05;
-    ring.push([Math.cos(a) * rr, Math.sin(a) * rr]);
-    // a single bright point with a cord rising from it
-    if (i < N * 0.45) point.push([(u - 0.5) * 0.004, -0.62 + v * 0.98]);
-    else point.push([Math.cos(a) * w * 0.05, 0.36 + Math.sin(a) * w * 0.05]);
+function formations(n: number): { start: Cloud; figs: Cloud[] } {
+  const r = rng(17);
+  const k = (f: number) => Math.round(n * f);
+
+  // 01 — question mark: a hook, a stem, and a dot
+  const hook: V3[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const a = Math.PI * 1.05 - (i / 40) * Math.PI * 1.45;
+    hook.push([Math.cos(a) * 0.42, 0.42 + Math.sin(a) * 0.42, 0]);
   }
-  return [field, cols, loop, ring, point];
+  const last = hook[hook.length - 1];
+  const q = [...hook, [last[0] * 0.4, 0.02, 0], [0, -0.12, 0], [0, -0.3, 0]] as V3[];
+  const curiosity = [...tube(q, 0.085, k(0.86), r), ...sphere(0.11, k(0.14), r, [0, -0.62, 0])];
+
+  // 02 — magnifying glass: rim, a faint lens, a handle
+  const analysis = [
+    ...torus(0.5, 0.07, k(0.58), r, [-0.18, 0.2, 0], 'z'),
+    ...disc(0.43, k(0.12), r, [-0.18, 0.2, 0]),
+    ...tube([[0.2, -0.18, 0], [0.72, -0.7, 0]], 0.09, k(0.3), r),
+  ];
+
+  // 03 — an endless (2,3) torus knot
+  const knot: V3[] = [];
+  for (let i = 0; i <= 240; i++) {
+    const t = (i / 240) * Math.PI * 2;
+    const rr = 0.52 + 0.22 * Math.cos(3 * t);
+    knot.push([rr * Math.cos(2 * t), rr * Math.sin(2 * t), 0.24 * Math.sin(3 * t)]);
+  }
+  const creativity = tube(knot, 0.075, n, r);
+
+  // 04 — a staircase of five blocks rising left to right
+  const steps: Cloud = [];
+  const per = Math.floor(n / 15);
+  for (let s = 0; s < 5; s++) {
+    const x0 = -0.85 + s * 0.34;
+    const h = 0.28 + s * 0.28;
+    const share = per * (s + 1);
+    steps.push(...box([x0, -0.7, -0.16], [x0 + 0.3, -0.7 + h, 0.16], share, r));
+  }
+  const execution = steps;
+
+  // 05 — impact: a sphere sending out three flat rings
+  const impact = [
+    ...sphere(0.26, k(0.34), r),
+    ...torus(0.5, 0.025, k(0.18), r, [0, 0, 0], 'y'),
+    ...torus(0.78, 0.025, k(0.22), r, [0, 0, 0], 'y'),
+    ...torus(1.05, 0.025, k(0.26), r, [0, 0, 0], 'y'),
+  ];
+
+  return {
+    start: fit(scatter(n, r, 1.6, 1, 1), n, r),
+    figs: [curiosity, analysis, creativity, execution, impact].map((c) => fit(c, n, r)),
+  };
 }
 
-const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const smooth = (a: number, b: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 
-export default function ParticleField({ api, centers }: { api: Ref<FieldApi>; centers: number[] }) {
+export default function ParticleField({ api }: { api: Ref<FieldApi>; centers?: number[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ p: 0, w: 0, h: 0, dpr: 1, S: shapes(), delay: new Float32Array(N), size: new Float32Array(N) });
+  const state = useRef<{ p: number; R: PointRenderer | null; data: ReturnType<typeof formations> | null; idle: number }>({ p: 0, R: null, data: null, idle: 0 });
 
   const draw = () => {
-    const c = ref.current;
     const s = state.current;
-    if (!c || !s.w) return;
-    const g = c.getContext('2d');
-    if (!g) return;
-    g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-    g.clearRect(0, 0, s.w, s.h);
-    // which two formations are we between?
-    const cs = centers;
-    let a = 0;
-    while (a < cs.length - 1 && s.p > cs[a + 1]) a++;
-    const b = Math.min(cs.length - 1, a + 1);
-    const span = cs[b] - cs[a] || 1;
-    // hold each formation around its centre, travel in between
-    const raw = Math.min(1, Math.max(0, (s.p - cs[a]) / span));
-    const f = Math.min(1, Math.max(0, (raw - 0.3) / 0.4));
-    const A = s.S[a], B = s.S[b];
-    const scale = Math.min(s.w * 0.42, s.h * 0.85);
-    const ox = s.w / 2, oy = s.h / 2;
-    g.fillStyle = '#e8d9c6';
-    for (let i = 0; i < N; i++) {
-      const k = ease(Math.min(1, Math.max(0, (f - s.delay[i] * 0.35) / 0.65)));
-      const x = A[i][0] + (B[i][0] - A[i][0]) * k;
-      const y = A[i][1] + (B[i][1] - A[i][1]) * k;
-      const lit = a === cs.length - 1 || (b === cs.length - 1 && k > 0.6) ? 0.85 : 0.55;
-      g.globalAlpha = lit * (0.45 + 0.55 * s.size[i]);
-      const r = 0.6 + s.size[i] * 1.1;
-      g.fillRect(ox + x * scale - r / 2, oy + y * scale - r / 2, r, r);
-    }
-    g.globalAlpha = 1;
+    if (!s.R || !s.data) return;
+    const { seg, local } = phase(s.p);
+    const from = seg === 0 ? s.data.start : s.data.figs[seg - 1];
+    const to = s.data.figs[seg];
+    const k = smooth(0, 0.45, local);
+    const mobile = s.R.w < 640;
+    // a gentle scroll-driven turn so each figure reads as 3D, plus a very slow idle drift
+    const yaw = -0.4 + local * 0.8 + Math.sin(s.idle) * 0.22;
+    const pitch = seg === 4 ? 0.42 : seg === 3 ? 0.22 : 0.12;
+    const scale = Math.min(s.R.w * (mobile ? 0.42 : 0.3), s.R.h * 0.46);
+    s.R.draw(from, to, k, { yaw, pitch, scale, alpha: seg === 0 && local < 0.05 ? local / 0.05 : 1 });
   };
 
   useImperativeHandle(api, () => ({
@@ -95,27 +110,42 @@ export default function ParticleField({ api, centers }: { api: Ref<FieldApi>; ce
   }));
 
   useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const mobile = window.innerWidth < 640;
+    const n = mobile ? 1500 : 2800;
     const s = state.current;
-    const r = rng(5);
-    for (let i = 0; i < N; i++) {
-      s.delay[i] = r();
-      s.size[i] = r();
-    }
-    const fit = () => {
-      const c = ref.current;
-      if (!c) return;
-      const b = c.getBoundingClientRect();
-      s.dpr = Math.min(2, window.devicePixelRatio || 1);
-      s.w = b.width;
-      s.h = b.height;
-      c.width = Math.round(b.width * s.dpr);
-      c.height = Math.round(b.height * s.dpr);
+    s.R = new PointRenderer(c, n, 5);
+    s.data = formations(n);
+    const fitSize = () => {
+      s.R?.resize();
       draw();
     };
-    fit();
-    const ro = new ResizeObserver(fit);
-    if (ref.current) ro.observe(ref.current);
-    return () => ro.disconnect();
+    fitSize();
+    const ro = new ResizeObserver(fitSize);
+    ro.observe(c);
+    // slow idle rotation only while the canvas is on screen
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0, visible = false, last = performance.now();
+    const loop = (now: number) => {
+      s.idle += Math.min(0.05, (now - last) / 1000) * 0.45;
+      last = now;
+      draw();
+      raf = visible ? requestAnimationFrame(loop) : 0;
+    };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting && !reduced;
+      if (visible && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(loop);
+      }
+    });
+    io.observe(c);
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

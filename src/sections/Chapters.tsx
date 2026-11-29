@@ -14,7 +14,7 @@ import FlowIntro from '../components/FlowIntro';
 import { CaseView, CvCards, CvProcess, CvTech, SadaDiagram, GrowDiagram, WorkDiagram } from '../components/CaseView';
 import Trophies from '../components/Trophies';
 import MindField, { type MindDrive } from '../components/MindField';
-import ParticleField, { type FieldApi } from '../components/ParticleField';
+import ParticleField, { type FieldApi, phase } from '../components/ParticleField';
 
 /** Same hold/travel mapping the 3D particles use — captions land exactly on each formation. */
 const centers = (n: number) => Array.from({ length: n }, (_, i) => 0.04 + (0.92 * i) / (n - 1));
@@ -1201,22 +1201,29 @@ export function Principles() {
   const pr = t.principles;
   const field = useRef<FieldApi>(null);
   useStageTimeline(ref, (tl, q) => {
+    const items = q('.pp-item') as HTMLElement[];
+    const dots = q('.pp-dot') as HTMLElement[];
+    // one deterministic clock drives the figure, the text and the progress dashes together
+    const render = (p: number) => {
+      field.current?.set(p);
+      const { seg, local } = phase(p);
+      items.forEach((it, i) => {
+        let o = 0;
+        if (i === seg) o = Math.min(1, Math.max(0, (local - 0.5) / 0.07)) * (i < items.length - 1 ? Math.min(1, Math.max(0, (0.95 - local) / 0.05)) : 1);
+        it.style.opacity = o.toFixed(3);
+        it.style.transform = `translateY(${((1 - o) * 18).toFixed(1)}px)`;
+        it.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+      });
+      dots.forEach((d, i) => {
+        const on = i === seg;
+        d.style.opacity = on ? '1' : i < seg ? '0.55' : '0.25';
+        d.style.transform = `scaleX(${on ? 2.4 : 1})`;
+      });
+    };
     const proxy = { p: 0 };
-    field.current?.set(0);
-    tl.to(proxy, { p: 1, duration: 1, ease: 'none', onUpdate: () => field.current?.set(proxy.p) }, 0);
-    const items = q('.pp-item');
-    const dots = q('.pp-dot');
-    const c = centers(5);
-    tl.fromTo(q('.pp-head'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.05 }, 0);
-    items.forEach((it, i) => {
-      tl.fromTo(it, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.06 }, Math.max(0.01, c[i] - 0.07));
-      tl.fromTo(dots[i], { scaleX: 1, opacity: 0.3 }, { scaleX: 3, opacity: 1, duration: 0.04 }, Math.max(0.01, c[i] - 0.06));
-      if (i < 4) {
-        tl.to(it, { opacity: 0, duration: 0.05 }, c[i] + 0.12);
-        tl.to(dots[i], { scaleX: 1, opacity: 0.3, duration: 0.04 }, c[i] + 0.12);
-      }
-    });
-    tl.to({}, { duration: 0.02 }, 1);
+    render(0);
+    tl.fromTo(q('.pp-head'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.04 }, 0);
+    tl.to(proxy, { p: 1, duration: 1, ease: 'none', onUpdate: () => render(proxy.p) }, 0);
   }, [lang]);
   return (
     <Chapter id="principles" label={pr.kicker} sectionRef={ref}>
@@ -1257,6 +1264,55 @@ export function Finale() {
   const ref = useRef<HTMLElement>(null);
   const contactRef = useRef<HTMLDivElement>(null);
   const lampRef = useRef<HTMLDivElement>(null);
+  const arriveRef = useRef<HTMLDivElement>(null);
+  // Phase 1–4: the orb travels its curve to the heading, a spotlight warms it, then the details arrive
+  useStageTimeline(
+    arriveRef,
+    (tl, q) => {
+      const stage = q('.fn-sticky')[0] as HTMLElement | undefined;
+      const svg = q('.fn-path')[0] as SVGSVGElement | undefined;
+      const trail = q('.fn-trail')[0] as SVGPathElement | undefined;
+      const orb = q('.fn-orb')[0] as SVGGElement | undefined;
+      const title = q('.fn-title')[0] as HTMLElement | undefined;
+      if (!stage || !svg || !trail || !orb || !title) return;
+      const layout = () => {
+        const sb = stage.getBoundingClientRect();
+        const tb = title.getBoundingClientRect();
+        const rtl = document.documentElement.dir === 'rtl';
+        svg.setAttribute('viewBox', `0 0 ${sb.width} ${sb.height}`);
+        const lineH = parseFloat(getComputedStyle(title).lineHeight) || 60;
+        const ex = rtl ? tb.right - sb.left + 26 : tb.left - sb.left - 26;
+        const ey = tb.top - sb.top + lineH * 0.55;
+        const sx = rtl ? sb.width * 0.92 : sb.width * 0.08;
+        const sy = -20;
+        const c1x = rtl ? sb.width * 0.2 : sb.width * 0.8;
+        trail.setAttribute('d', `M ${sx.toFixed(1)} ${sy} C ${c1x.toFixed(1)} ${(sb.height * 0.18).toFixed(1)}, ${(ex + (rtl ? 160 : -160)).toFixed(1)} ${(ey - 140).toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+      };
+      layout();
+      const place = (f: number) => {
+        const len = trail.getTotalLength();
+        const pt = trail.getPointAtLength(len * f);
+        orb.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+        trail.style.strokeDashoffset = String(1 - f);
+      };
+      const reduced = prefersReduced();
+      const s = { f: reduced ? 1 : 0 };
+      place(s.f);
+      if (reduced) return;
+      tl.fromTo(orb, { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0)
+        .to(s, { f: 1, duration: 0.42, ease: 'power2.out', onUpdate: () => place(s.f) }, 0.02)
+        .fromTo(q('.fn-spot'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.12, ease: 'sine.out' }, 0.42)
+        .fromTo(q('.fn .kicker, .fn-title'), { opacity: 0.18 }, { opacity: 1, duration: 0.1, stagger: 0.02 }, 0.44)
+        .to(q('.fn-trail'), { opacity: 0.25, duration: 0.1 }, 0.5)
+        .fromTo(q('.fn-body'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.08 }, 0.56)
+        .fromTo(q('.fn-rows li'), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.08, stagger: 0.06 }, 0.62)
+        .to({}, { duration: 0.12 }, 0.88);
+      window.addEventListener('resize', layout);
+      return () => window.removeEventListener('resize', layout);
+    },
+    [lang],
+    { start: 'top top', end: 'bottom bottom' },
+  );
   const f = t.finale;
   useReveals(ref, [lang]);
   // Moment 03 — the lamp scene drives the 3D lamp through world.lampP (scroll position only)
@@ -1301,18 +1357,35 @@ export function Finale() {
         <Words as="p" className="fn-reflect-line" text={f.reflection} />
       </div>
 
-      {/* Moment 02 — Connection */}
+      {/* Moment 02 — Connection: the light arrives first, then the contact details */}
+      <div className="fn-arrive" ref={arriveRef}>
+      <div className="fn-sticky">
+      <svg className="fn-path" aria-hidden="true">
+        <defs>
+          <radialGradient id="fn-orb">
+            <stop offset="0" stopColor="#fff4e2" stopOpacity="1" />
+            <stop offset="0.25" stopColor="#e9cfa8" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#e9cfa8" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <path className="fn-trail" pathLength={1} />
+        <g className="fn-orb">
+          <circle r="34" fill="url(#fn-orb)" />
+          <circle r="4.5" fill="#fff6e8" />
+        </g>
+      </svg>
       <div className="wrap fn" ref={contactRef}>
+        <span className="fn-spot" aria-hidden="true" />
         <Kicker index={f.index}>{f.kicker}</Kicker>
-        <h2 className="fn-title" data-reveal>
+        <h2 className="fn-title">
           {f.title}
         </h2>
-        <p className="fn-body" data-reveal>
+        <p className="fn-body">
           {f.body}
         </p>
         <ol className="fn-rows">
           {rows.map((r, i) => (
-            <li key={r.label} data-reveal>
+            <li key={r.label}>
               <a href={r.href} {...(r.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})} {...(r.download ? { download: '' } : {})}>
                 <span className="fn-n">{String(i + 1).padStart(2, '0')}</span>
                 <span className="fn-l">{r.label}</span>
@@ -1328,6 +1401,8 @@ export function Finale() {
             </li>
           ))}
         </ol>
+      </div>
+      </div>
       </div>
 
       {/* Moment 03 — The final light */}

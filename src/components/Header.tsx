@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useLang } from '../i18n';
 import { SECTIONS, world } from '../world/store';
+import LangFocus from './LangFocus';
 
 /** top navigation: each link owns a run of story chapters */
 const NAV: { id: string; owns: string[] }[] = [
@@ -103,16 +104,7 @@ export default function Header() {
             <span className="hdr-lines" aria-hidden="true" data-open={open} />
             {open ? t.nav.close : t.nav.menu}
           </button>
-          <button
-            className="hdr-btn hdr-lang"
-            onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-            aria-label={t.nav.switchLabel}
-            lang={lang === 'ar' ? 'en' : 'ar'}
-          >
-            <span className={lang === 'ar' ? 'on' : ''}>ع</span>
-            <span className="hdr-sep" aria-hidden="true">/</span>
-            <span className={lang === 'en' ? 'on' : ''}>EN</span>
-          </button>
+          <LangFocus lang={lang} onChoose={setLang} label={t.nav.switchLabel} />
         </div>
         <div className="hdr-progress" aria-hidden="true">
           <span />

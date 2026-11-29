@@ -70,7 +70,7 @@ export function useScrollSystem(lang: string) {
  */
 export function useStageTimeline(
   ref: RefObject<HTMLElement | null>,
-  build: (tl: gsap.core.Timeline, q: (sel: string) => Element[]) => void,
+  build: (tl: gsap.core.Timeline, q: (sel: string) => Element[]) => void | (() => void),
   deps: unknown[] = [],
   opts: { start?: string; end?: string; scrub?: number | boolean } = {},
 ) {
@@ -90,7 +90,8 @@ export function useStageTimeline(
           scrub: prefersReduced() ? true : opts.scrub ?? 0.6,
         },
       });
-      build(tl, gsap.utils.selector(el));
+      // a cleanup returned by build runs when the context is reverted
+      return build(tl, gsap.utils.selector(el));
     }, el);
     };
     // a trigger owned by an ancestor component gets its ref only after this child's layout effect — wait one microtask
