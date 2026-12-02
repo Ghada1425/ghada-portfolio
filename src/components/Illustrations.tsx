@@ -8,7 +8,7 @@ export function SadaPhone({ labels }: { labels: { crowd: string; water: string; 
     <svg className="ill ill-phone" viewBox="0 0 300 600" aria-hidden="true">
       <defs>
         <linearGradient id="sp-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#EBC79B" stopOpacity=".55" />
+          <stop offset="0" stopColor="#d7bb98" stopOpacity=".55" />
           <stop offset="1" stopColor="#657554" stopOpacity=".35" />
         </linearGradient>
       </defs>

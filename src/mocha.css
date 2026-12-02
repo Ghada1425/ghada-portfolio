@@ -1,0 +1,757 @@
+/* ============================================================
+   RICH ESPRESSO — the portfolio's colour system
+   #241C18 main · #1E1815 depth · #F0E4D7 type · #D7BB98 champagne light · #8C6E5C borders and quiet details
+   ============================================================ */
+:root {
+  --night: #241c18;
+  --deep: #1e1815;
+  --sky: #241c18;
+  --mocha: #241c18;
+  --surface: #2a211c;
+  --surface-2: #2e2520;
+  --ivory: #f0e4d7;
+  --ink: #f0e4d7;
+  --ink-soft: #cfbfb0;
+  --nude: #c4ab97;
+  --gold: #d7bb98;
+  --champagne: #d7bb98;
+  --goldbrown: #d7bb98;
+  --accent: #d7bb98;
+  --muted: #8c6e5c;
+  --brown: #b1957f; /* the muted brown, lifted just enough to stay readable as text */
+  --olive: #a9b28c;
+  --line: rgba(140, 110, 92, 0.42);
+  --hair: rgba(140, 110, 92, 0.46);
+  --dark: 1;
+}
+
+body {
+  background: var(--night);
+}
+
+.hdr::before {
+  background: color-mix(in srgb, #1e1815 92%, transparent);
+  border-bottom-color: rgba(240, 228, 215, 0.1);
+}
+
+.chapters {
+  background: color-mix(in srgb, #1e1815 96%, transparent);
+}
+
+.mono,
+.hdr-nav a {
+  color: color-mix(in srgb, var(--ivory) 76%, transparent);
+}
+
+/* light pools sit deeper than the page, never lighter than it */
+.dawn-shadow {
+  background: radial-gradient(120% 95% at 50% 42%, transparent 40%, rgba(14, 10, 8, 0.55) 100%);
+}
+
+.op-id::before {
+  background: radial-gradient(closest-side, rgba(36, 28, 24, 0.6), rgba(36, 28, 24, 0.28) 60%, transparent);
+}
+
+.dawn-haze {
+  background: radial-gradient(90% 70% at 50% 100%, rgba(215, 187, 152, 0.34), rgba(215, 187, 152, 0.14) 45%, transparent 80%);
+}
+
+.dawn-horizon {
+  background: radial-gradient(70% 38% at 50% 108%, rgba(215, 187, 152, 0.4), rgba(215, 187, 152, 0.08) 55%, transparent 75%);
+}
+
+/* organisation colours stay as small accents, lifted only where they carry text */
+.xt-marker,
+.xt-ov-mark {
+  color: color-mix(in srgb, var(--acc) 38%, var(--ivory));
+}
+
+.ch-rawad {
+  --ai: #9a86c2;
+}
+
+.xt-final,
+.xt-reflect,
+.spotlight,
+.fn-question,
+.fn-more {
+  text-wrap: pretty;
+}
+
+/* ============================================================
+   Featured projects — a pinned device, its screens, its story
+   ============================================================ */
+.featured {
+  position: relative;
+}
+
+.dvx {
+  position: relative;
+  height: calc(100vh + var(--n) * 66vh);
+  height: calc(100svh + var(--n) * 66svh);
+}
+
+.dvx-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* the darker room around the device */
+.dvx-pool {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34% 46% at 70% 46%, rgba(215, 187, 152, 0.11), transparent 75%),
+    radial-gradient(62% 80% at 71% 54%, rgba(14, 10, 8, 0.72), rgba(14, 10, 8, 0.3) 58%, transparent 82%);
+}
+
+html[dir='rtl'] .dvx-pool {
+  transform: scaleX(-1);
+}
+
+.dvx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.dvx-canvas.on {
+  opacity: 1;
+}
+
+.dvx-fallback {
+  position: absolute;
+  inset-inline-end: 8%;
+  top: 50%;
+  translate: 0 -50%;
+  max-width: 46%;
+  max-height: 76%;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  filter: brightness(0.84) sepia(0.08);
+  box-shadow: 0 40px 90px -30px rgba(14, 10, 8, 0.8);
+}
+
+.dvx-wrap {
+  position: relative;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  pointer-events: none;
+}
+
+.dvx-copy {
+  width: min(400px, 36%);
+  padding-top: 58px;
+}
+
+.dvx-copy > * {
+  pointer-events: auto;
+}
+
+.dvx .proj-name {
+  margin: 0 0 8px;
+  font-size: clamp(44px, 5vw, 76px);
+}
+
+.ch-sada .proj-name > span:first-child,
+.ch-grow .proj-name > span:first-child {
+  color: #d5dabb;
+}
+
+.dvx .proj-latin {
+  font-size: 0.36em;
+}
+
+html[lang='ar'] .dvx .proj-name {
+  padding-top: 0.12em;
+  line-height: 1.28;
+}
+
+.dvx-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(19px, 1.7vw, 25px);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.dvx-steps {
+  margin: clamp(22px, 4.4vh, 44px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dvx-steps li {
+  position: relative;
+  padding-block: 4px;
+}
+
+.dvx-steps button {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: baseline;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  color: color-mix(in srgb, var(--ivory) 58%, transparent);
+  cursor: pointer;
+  transition: color 0.5s ease;
+}
+
+.dvx-n {
+  font-family: var(--f-latin);
+  font-size: 14px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.dvx-t {
+  font-family: var(--f-display);
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1.35;
+}
+
+.dvx-steps li.on button,
+.dvx-steps button:hover {
+  color: var(--ivory);
+}
+
+.dvx-steps li.on .dvx-n {
+  color: var(--champagne);
+}
+
+.dvx-d {
+  display: grid;
+  max-height: 0;
+  margin: 0;
+  padding-inline-start: 34px;
+  overflow: hidden;
+  font-family: var(--f-sans);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  opacity: 0;
+  transition: max-height 0.7s var(--ease), opacity 0.5s ease, padding-bottom 0.7s var(--ease);
+}
+
+.dvx-steps li.on .dvx-d {
+  max-height: 84px;
+  padding-bottom: 12px;
+  opacity: 1;
+}
+
+.dvx-track {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.dvx-fill {
+  display: block;
+  height: 100%;
+  background: var(--champagne);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+html[dir='rtl'] .dvx-fill {
+  transform-origin: right;
+}
+
+.dvx-cta .cta {
+  margin-top: 24px;
+  min-height: 40px;
+}
+
+/* the story under the showcase: a compact editorial spread */
+.pjx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 7vh, 76px) clamp(36px, 7vw, 110px);
+  padding-block: clamp(56px, 10vh, 110px) clamp(70px, 14vh, 150px);
+}
+
+.pjx .question {
+  margin: 12px 0 0;
+  text-wrap: balance;
+}
+
+.pjx-body {
+  align-self: end;
+  margin: 0;
+  font-family: var(--f-text);
+  font-size: var(--fs-body);
+  line-height: 1.95;
+  color: var(--ink-soft);
+}
+
+.pjx-body p {
+  margin: 0 0 0.8em;
+}
+
+.pjx-role .lead {
+  margin: 14px 0 18px;
+}
+
+.pjx-team {
+  margin: 0 0 18px;
+  font-family: var(--f-sans);
+  font-size: 13px;
+  color: var(--champagne);
+}
+
+.pjx .sd-award {
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+  margin: 0;
+  padding: clamp(24px, 5vh, 48px) 0;
+}
+
+.pjx .sd-award-no {
+  font-size: clamp(64px, 8vw, 118px);
+}
+
+.pjx .sd-award-rule {
+  margin: 0 0 16px;
+}
+
+.sd-award-glow {
+  background: radial-gradient(closest-side, rgba(215, 187, 152, 0.2), rgba(215, 187, 152, 0.05) 60%, transparent);
+}
+
+.pjx-end {
+  grid-column: 1 / -1;
+  max-width: 36ch;
+  margin: 0;
+}
+
+/* real screens inside the case studies */
+.cv-shots {
+  display: grid;
+  gap: 16px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-shots-sada {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cv-shots-grow {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cv-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 4px solid #221810;
+  border-radius: 16px;
+  filter: brightness(0.9) sepia(0.05);
+}
+
+.cv-shots-grow img {
+  border-radius: 10px;
+}
+
+.cv-shots span {
+  display: block;
+  margin-top: 9px;
+  font-family: var(--f-sans);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   Other projects — a timeline over one morphing form
+   ============================================================ */
+.wkx {
+  position: relative;
+}
+
+.wkx-bg {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wkx-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wkx-list {
+  position: relative;
+  margin-block: 0;
+  padding-block: 0;
+  list-style: none;
+}
+
+.wkx-line {
+  position: absolute;
+  inset-inline-start: calc(var(--gutter) + 17px);
+  top: 40svh;
+  bottom: 40svh;
+  width: 1px;
+  background: var(--line);
+}
+
+.wkx-line span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(transparent, var(--champagne) 8%);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.wkx-item {
+  --in: 0;
+  --tech: 0;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 440px);
+  column-gap: clamp(20px, 3vw, 44px);
+  align-content: center;
+  min-height: 92vh;
+  min-height: 92svh;
+}
+
+.wkx-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--night);
+  font-family: var(--f-latin);
+  font-size: 13px;
+  font-variant-numeric: lining-nums;
+  color: var(--nude);
+  transition: border-color 0.6s, color 0.6s, box-shadow 0.6s;
+}
+
+.wkx-item.on .wkx-marker {
+  border-color: var(--champagne);
+  color: var(--champagne);
+  box-shadow: 0 0 22px rgba(215, 187, 152, 0.22);
+}
+
+.wkx-body {
+  opacity: var(--in);
+  transform: translateY(calc((1 - var(--in)) * 22px));
+}
+
+.wkx-name {
+  margin: 0 0 12px;
+  font-family: var(--f-latin);
+  font-weight: 400;
+  font-size: clamp(30px, 3.1vw, 46px);
+  line-height: 1.14;
+  color: var(--ivory);
+  unicode-bidi: plaintext;
+}
+
+html[dir='rtl'] .wkx-name {
+  text-align: right;
+}
+
+.wkx-d {
+  margin: 0;
+  max-width: 36ch;
+  font-family: var(--f-text);
+  font-size: clamp(16.5px, 1.2vw, 19px);
+  line-height: 1.85;
+  color: var(--ink-soft);
+}
+
+.wkx-tags {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+}
+
+.wkx-tags > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: baseline;
+}
+
+.wkx-tags dt {
+  font-family: var(--f-sans);
+  font-size: 12.5px;
+  color: var(--champagne);
+}
+
+.wkx-tags dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.wkx-tags dd span {
+  --k: clamp(0, calc((var(--tech) - var(--i) * 0.22) * 2.4), 1);
+  padding: 5px 13px;
+  border: 1px solid color-mix(in srgb, var(--muted) 75%, transparent);
+  border-radius: 999px;
+  background: rgba(36, 28, 24, 0.5);
+  font-family: var(--f-sans);
+  font-size: 13px;
+  color: var(--ivory);
+  opacity: var(--k);
+  transform: translateY(calc((1 - var(--k)) * 8px));
+}
+
+.wkx-cta {
+  min-height: 40px;
+}
+
+/* ============================================================
+   Pacing: no long empty stretches
+   ============================================================ */
+.ci {
+  height: 102vh;
+  height: 102svh;
+}
+
+.cn {
+  height: 255vh;
+  height: 255svh;
+}
+
+.ch-principles {
+  height: 720vh;
+}
+
+.fn-lamp {
+  height: 225vh;
+}
+
+.fn-arrive {
+  height: 320vh;
+  height: 320svh;
+}
+
+/* ============================================================
+   Phones and small tablets
+   ============================================================ */
+@media (max-width: 899px) {
+  .dvx {
+    height: calc(100vh + var(--n) * 58vh);
+    height: calc(100svh + var(--n) * 58svh);
+  }
+
+  .dvx-wrap {
+    align-items: stretch;
+  }
+
+  .dvx-copy {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 82px 0 max(18px, env(safe-area-inset-bottom));
+  }
+
+  .dvx-head .kicker {
+    margin-bottom: 8px;
+  }
+
+  .dvx .proj-name {
+    margin-bottom: 0;
+    font-size: clamp(34px, 10vw, 46px);
+  }
+
+  .dvx-title {
+    font-size: 17px;
+  }
+
+  .dvx-pool {
+    background: radial-gradient(90% 46% at 50% 52%, rgba(14, 10, 8, 0.7), rgba(14, 10, 8, 0.28) 60%, transparent 88%);
+  }
+
+  .dvx-canvas {
+    inset: 208px 0 178px;
+    height: calc(100% - 386px);
+  }
+
+  /* one caption at a time, under the device */
+  .dvx-steps {
+    display: grid;
+    margin-top: auto;
+  }
+
+  .dvx-steps li {
+    grid-area: 1 / 1;
+    padding: 0;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.45s ease, visibility 0.45s;
+  }
+
+  .dvx-steps li.on {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .dvx-steps button {
+    min-height: 0;
+    padding: 0 0 2px;
+  }
+
+  .dvx-t {
+    font-size: 20px;
+  }
+
+  .dvx-steps .dvx-d {
+    max-height: none;
+    min-height: 3.5em;
+    padding-bottom: 8px;
+  }
+
+  .dvx-cta .cta {
+    margin-top: 10px;
+  }
+
+  .dvx-fallback {
+    inset-inline: 0;
+    margin: auto;
+    max-width: 80%;
+    max-height: 46%;
+  }
+
+  .pjx {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 38px;
+    padding-block: 48px 84px;
+  }
+
+  .wkx-item {
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 16px;
+    align-content: end;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-bottom: 7svh;
+  }
+
+  .wkx-name {
+    font-size: clamp(27px, 8vw, 36px);
+  }
+
+  .wkx-tags {
+    margin-top: 18px;
+  }
+
+  .wkx-tags > div {
+    grid-template-columns: 78px 1fr;
+  }
+
+  .cv-shots-grow {
+    grid-template-columns: 1fr;
+  }
+
+  .ci {
+    height: 104vh;
+    height: 104svh;
+  }
+
+  .cn {
+    height: 250vh;
+    height: 250svh;
+  }
+
+  .ch-principles {
+    height: 640vh;
+  }
+
+  .fn-arrive {
+    height: 290vh;
+    height: 290svh;
+  }
+}
+
+@media (max-width: 520px) {
+  .cv-shots-sada {
+    grid-template-columns: repeat(3, minmax(130px, 1fr));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* room for the arriving light between the chapter label and the title */
+  .fn-arrive .kicker {
+    margin-bottom: 46px;
+  }
+}
+
+/* full-screen layers kept cheap: no blending over moving canvases, no blur on gradients that are already soft */
+.grain {
+  background-image: url('/grain.png');
+  mix-blend-mode: normal;
+  opacity: 0.032;
+  will-change: transform;
+}
+
+.dawn-haze {
+  filter: none;
+}
+
+/* the opening holds four forms, each with its own moment */
+.ch-opening {
+  height: 520vh;
+  height: 520svh;
+}
+
+@media (max-width: 899px) {
+  .ch-opening {
+    height: 470vh;
+    height: 470svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+  }
+}
+
+/* the air around a device dissolves at the edges of its stage */
+@media (min-width: 900px) {
+  .dvx-canvas {
+    -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 92%, transparent);
+    mask-image: linear-gradient(transparent, #000 16%, #000 92%, transparent);
+  }
+}
+
+@media (max-width: 899px) {
+  .dvx-canvas {
+    -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
+  }
+}

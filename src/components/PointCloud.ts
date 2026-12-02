@@ -180,6 +180,9 @@ const smoothstep = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** planes and polylines that give a finished form its clean geometry */
+export type Solid = { faces: V3[][]; wires: V3[][] };
+
 export type View = { yaw: number; pitch: number; scale: number; cx?: number; cy?: number; alpha?: number };
 
 export class PointRenderer {
@@ -211,6 +214,43 @@ export class PointRenderer {
   }
 
   /** draw `from` morphing into `to` at k (0→1), seen from `view` */
+  /** the last view, kept so translucent planes and edges can share it */
+  private last: { cy: number; sy: number; cp: number; sp: number; ox: number; oy: number; S: number; A: number } | null = null;
+
+  /** translucent planes and fine edges over the current points (same projection), at strength `amount` */
+  solid(shape: Solid | undefined, amount: number) {
+    const g = this.g, v = this.last;
+    if (!g || !v || !shape || amount < 0.01) return;
+    const to = (p: V3) => {
+      const x1 = p[0] * v.cy - p[2] * v.sy, z1 = p[0] * v.sy + p[2] * v.cy;
+      const y1 = p[1] * v.cp - z1 * v.sp, z2 = p[1] * v.sp + z1 * v.cp;
+      const q = 3.4 / (3.4 + z2);
+      return [v.ox + x1 * v.S * q, v.oy - y1 * v.S * q];
+    };
+    g.fillStyle = '#d7bb98';
+    g.globalAlpha = v.A * amount * 0.045;
+    for (const f of shape.faces) {
+      g.beginPath();
+      f.forEach((p, i) => {
+        const [x, y] = to(p);
+        if (i) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      });
+      g.fill();
+    }
+    g.strokeStyle = '#e6d2b6';
+    g.lineWidth = 0.75;
+    g.globalAlpha = v.A * amount * 0.4;
+    g.beginPath();
+    for (const w of shape.wires) w.forEach((p, i) => {
+      const [x, y] = to(p);
+      if (i) g.lineTo(x, y);
+      else g.moveTo(x, y);
+    });
+    g.stroke();
+    g.globalAlpha = 1;
+  }
+
   px = new Float32Array(0);
   py = new Float32Array(0);
   pa = new Float32Array(0);
@@ -229,6 +269,7 @@ export class PointRenderer {
     const S = view.scale;
     const A = view.alpha ?? 1;
     const f = 3.4;
+    this.last = { cy, sy, cp, sp, ox, oy, S, A };
     if (this.px.length !== this.n) {
       this.px = new Float32Array(this.n);
       this.py = new Float32Array(this.n);

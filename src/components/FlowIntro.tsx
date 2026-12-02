@@ -114,7 +114,7 @@ export default function FlowIntro({ stars, rtl }: { stars: Star[]; rtl: boolean 
         // the rest of the constellation recedes; About comes forward
         .to(others, { opacity: 0.14, duration: 0.12 }, 0.56)
         .to(q('.cn-node:not(.cn-node-about), .cn-link, .cn-route, .cn-done'), { opacity: 0.12, duration: 0.12 }, 0.56)
-        .fromTo(q('.cn-about'), { color: 'rgba(234,224,212,0.82)' }, { color: '#f6ead8', duration: 0.1 }, 0.56)
+        .fromTo(q('.cn-about'), { color: 'rgba(240, 228, 215,0.82)' }, { color: '#f6ead8', duration: 0.1 }, 0.56)
         // the camera moves in on About, then hands over to the chapter
         .to(q('.cn-box'), { scale: tall ? 2 : 2.4, duration: 0.3, ease: 'power2.in' }, 0.66)
         .to(q('.cn-box'), { opacity: 0, duration: 0.12 }, 0.86);
@@ -132,12 +132,12 @@ export default function FlowIntro({ stars, rtl }: { stars: Star[]; rtl: boolean 
             <defs>
               <radialGradient id="cn-glow">
                 <stop offset="0" stopColor="#fff4e2" stopOpacity="1" />
-                <stop offset="0.25" stopColor="#e9cfa8" stopOpacity="0.5" />
-                <stop offset="1" stopColor="#e9cfa8" stopOpacity="0" />
+                <stop offset="0.25" stopColor="#d7bb98" stopOpacity="0.5" />
+                <stop offset="1" stopColor="#d7bb98" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="cn-bg">
-                <stop offset="0" stopColor="#e9cfa8" stopOpacity="0.07" />
-                <stop offset="1" stopColor="#e9cfa8" stopOpacity="0" />
+                <stop offset="0" stopColor="#d7bb98" stopOpacity="0.07" />
+                <stop offset="1" stopColor="#d7bb98" stopOpacity="0" />
               </radialGradient>
             </defs>
             <ellipse className="cn-bg" cx={W / 2} cy={H / 2} rx={W * 0.55} ry={H * 0.55} fill="url(#cn-bg)" />

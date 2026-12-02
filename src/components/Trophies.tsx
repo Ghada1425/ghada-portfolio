@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useStageTimeline, prefersReduced } from '../hooks/scroll';
+import { useStageTimeline, prefersReduced, whenNear } from '../hooks/scroll';
 import { PointRenderer, rng, lathe, torus, tube, disc, box, scatter, fit, buildMesh, type Cloud, type Mesh, type V3 } from './PointCloud';
 
 /**
@@ -86,22 +86,26 @@ function Sculpture({ idx }: { idx: number }) {
   return <canvas className="tro-canvas" data-idx={idx} aria-hidden="true" />;
 }
 
-type Rig = { R: PointRenderer; from: Cloud; to: Cloud; mesh: Mesh; t: number; idle: number };
-function makeRig(c: HTMLCanvasElement): Rig {
+type Rig = { c: HTMLCanvasElement; form: { R: PointRenderer; from: Cloud; to: Cloud; mesh: Mesh } | null; t: number; idle: number };
+/** the costly part, done once when the awards come near */
+function prepare(g: Rig) {
+  const c = g.c;
   const idx = Number(c.dataset.idx);
   const n = window.innerWidth < 640 ? 1100 : 1700;
   const R = new PointRenderer(c, n, 7 + idx);
   R.resize();
   const r = rng(55 + idx);
   const to = shapeFor(idx, n);
-  return { R, from: fit(scatter(n, r, 1.2, 1.2, 0.8), n, r), to, mesh: buildMesh(to, n < 1500 ? 420 : 640, 2, 0.24), t: 0, idle: 0 };
+  g.form = { R, from: fit(scatter(n, r, 1.2, 1.2, 0.8), n, r), to, mesh: buildMesh(to, n < 1500 ? 420 : 640, 2, 0.24) };
 }
 function drawRig(g: Rig) {
+  const f = g.form;
+  if (!f) return;
   const k = smooth(0.08, 0.72, g.t);
   // a gentle sway, never edge-on: flat forms (the medal) always face the viewer
   const yaw = (g.t - 0.5) * 0.6 + Math.sin(g.idle) * 0.3;
-  const scale = Math.min(g.R.w * 0.42, g.R.h * 0.44);
-  g.R.draw(g.from, g.to, k, { yaw, pitch: 0.16, scale, cy: g.R.h * 0.52, alpha: smooth(0, 0.12, g.t) * (0.85 + 0.25 * smooth(0.75, 0.95, g.t)) }, undefined, g.mesh);
+  const scale = Math.min(f.R.w * 0.42, f.R.h * 0.44);
+  f.R.draw(f.from, f.to, k, { yaw, pitch: 0.16, scale, cy: f.R.h * 0.52, alpha: smooth(0, 0.12, g.t) * (0.85 + 0.25 * smooth(0.75, 0.95, g.t)) }, undefined, f.mesh);
 }
 
 export default function Trophies({ items, label }: { items: M[]; label: string }) {
@@ -111,15 +115,15 @@ export default function Trophies({ items, label }: { items: M[]; label: string }
     (tl, q) => {
       const canvases = q('.tro-canvas') as unknown as HTMLCanvasElement[];
       const texts = q('.tro-text');
-      const rigs = canvases.map(makeRig);
-      rigs.forEach(drawRig);
+      const rigs: Rig[] = canvases.map((c) => ({ c, form: null, t: 0, idle: 0 }));
+      const cancel = canvases[0] ? whenNear(canvases[0], () => rigs.forEach((g) => (prepare(g), drawRig(g)))) : () => undefined;
       if (prefersReduced()) {
         rigs.forEach((g) => {
           g.t = 1;
           drawRig(g);
         });
         tl.set(texts, { opacity: 1 });
-        return;
+        return cancel;
       }
       rigs.forEach((g, i) => {
         const o = { t: 0 };
@@ -147,9 +151,10 @@ export default function Trophies({ items, label }: { items: M[]; label: string }
         }
       });
       if (host) io.observe(host);
-      const ro = new ResizeObserver(() => rigs.forEach((g) => (g.R.resize(), drawRig(g))));
+      const ro = new ResizeObserver(() => rigs.forEach((g) => (g.form?.R.resize(), drawRig(g))));
       canvases.forEach((c) => ro.observe(c));
       return () => {
+        cancel();
         io.disconnect();
         ro.disconnect();
         cancelAnimationFrame(raf);

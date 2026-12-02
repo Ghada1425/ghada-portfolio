@@ -27,7 +27,12 @@ export default function Header() {
     let last = -1;
     const tick = () => {
       const t = world.t;
-      const i = Math.min(SECTIONS.length - 1, Math.floor(t + 0.35));
+      // the chapter under the reader's eye (a little above the middle of the screen)
+      const eye = window.scrollY + world.vh * 0.42;
+      let i = 0;
+      world.measured.forEach((m, j) => {
+        if (m.top <= eye) i = j;
+      });
       if (i !== last) {
         last = i;
         setActive(i);

@@ -8,8 +8,8 @@ import * as LF from './lineforms';
 import { LineMorph, useSegments } from './lines';
 
 const C = {
-  beige: '#EAE0D4', sand: '#C9B5A3', mocha: '#291E1B', brown: '#8C6E5C',
-  gold: '#EBC79B', olive: '#657554', burgundy: '#6B3344',
+  beige: '#f0e4d7', sand: '#C9B5A3', mocha: '#291E1B', brown: '#8C6E5C',
+  gold: '#d7bb98', olive: '#657554', burgundy: '#6B3344',
 };
 
 /** Hold on each formation, travel between them. */
@@ -63,7 +63,7 @@ export function Atmosphere() {
     scene.background = col;
     scene.fog = new THREE.Fog(col, 10, 40);
   }, [scene, col]);
-  const bankSky = useMemo(() => new THREE.Color('#1b1512'), []);
+  const bankSky = useMemo(() => new THREE.Color('#1e1815'), []);
   useFrame(() => {
     sampleSky(world.t, col);
     if (world.bank > 0) col.lerp(bankSky, world.bank);
@@ -111,8 +111,8 @@ export function getGlow() {
   const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   grd.addColorStop(0, 'rgba(255,240,215,1)');
   grd.addColorStop(0.18, 'rgba(250,222,180,0.7)');
-  grd.addColorStop(0.45, 'rgba(235,199,155,0.2)');
-  grd.addColorStop(1, 'rgba(235,199,155,0)');
+  grd.addColorStop(0.45, 'rgba(215, 187, 152,0.2)');
+  grd.addColorStop(1, 'rgba(215, 187, 152,0)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 128, 128);
   glowTex = new THREE.CanvasTexture(c);
@@ -195,7 +195,7 @@ export function NeuralNet() {
   const RING = 18;
   const net = useSegments(edges.length + rings.length * RING, '#4a3a33', 1);
   const PULSES = world.mobile ? 26 : 48;
-  const pulse = useSegments(PULSES, '#b88a52', 2.2);
+  const pulse = useSegments(PULSES, '#a58a6c', 2.2);
   const group = useRef<THREE.Group>(null!);
   const pulseSeeds = useMemo(() => Array.from({ length: PULSES }, () => [Math.random(), Math.floor(Math.random() * edges.length)]), [PULSES, edges.length]);
 
@@ -294,6 +294,8 @@ export function Principles() {
 /* The final light — controlled by scroll position only                */
 /* ------------------------------------------------------------------ */
 
+const BULB_LIT = new THREE.Color('#fff2dc');
+
 export function Lamp() {
   const group = useRef<THREE.Group>(null!);
   const swing = useRef<THREE.Group>(null!);
@@ -332,7 +334,8 @@ export function Lamp() {
     world.lamp = L0;
     group.current.position.y = LAMP.y + (1 - smooth(0.12, 0.42, lp)) * 3.8;
     const flicker = world.reduced ? 1 : 1 + Math.sin(s.clock.elapsedTime * 11) * 0.004;
-    bulb.current.emissiveIntensity = 0.08 + L0 * 2.6 * flicker;
+    bulb.current.emissiveIntensity = L0 * 2.6 * flicker;
+    bulb.current.color.set('#1c1512').lerp(BULB_LIT, L0); // dark glass once the light has gone
     inner.current.emissiveIntensity = L0 * 0.9;
     light.current.intensity = L0 * 10;
     (glow.current.material as THREE.SpriteMaterial).opacity = L0 * 0.85;
@@ -358,15 +361,15 @@ export function Lamp() {
         </mesh>
         <mesh position={[0, 0.06, 0]}>
           <sphereGeometry args={[0.11, 24, 24]} />
-          <meshStandardMaterial ref={bulb} color={'#fff2dc'} emissive={'#ffd9a3'} emissiveIntensity={2.6} />
+          <meshStandardMaterial ref={bulb} color={'#fff2dc'} emissive={'#ecd6b4'} emissiveIntensity={2.6} />
         </mesh>
         <sprite ref={glow} position={[0, -0.02, 0.05]}>
-          <spriteMaterial map={getGlow()} transparent depthWrite={false} blending={THREE.AdditiveBlending} color={'#ffcf8f'} fog={false} />
+          <spriteMaterial map={getGlow()} transparent depthWrite={false} blending={THREE.AdditiveBlending} color={'#ecd2ab'} fog={false} />
         </sprite>
         <sprite ref={halo} position={[0, -1.4, 0]}>
-          <spriteMaterial map={getGlow()} transparent depthWrite={false} blending={THREE.AdditiveBlending} color={'#ebc79b'} fog={false} />
+          <spriteMaterial map={getGlow()} transparent depthWrite={false} blending={THREE.AdditiveBlending} color={'#d7bb98'} fog={false} />
         </sprite>
-        <pointLight ref={light} position={[0, -0.1, 0]} color={'#ffd29a'} distance={10} decay={1.6} />
+        <pointLight ref={light} position={[0, -0.1, 0]} color={'#e6cca6'} distance={10} decay={1.6} />
       </group>
     </group>
   );
@@ -379,9 +382,6 @@ export function Lamp() {
 export function AmbientDust() {
   return (
     <>
-      {/* opening: a few warm motes in the dark */}
-      <Dust count={world.mobile ? 70 : 140} center={new THREE.Vector3(0, 0, -6)} spread={[14, 8, 14]} color={C.gold} size={2.2} additive
-        getOpacity={() => 0.5 * (1 - smooth(0.45, 0.65, world.t))} />
       {/* final light */}
       <Dust count={world.mobile ? 60 : 120} center={new THREE.Vector3(0, 1.2, LAMP.z + 1)} spread={[10, 7, 8]} color={C.gold} size={2} additive
         getOpacity={() => (world.t > 11.9 ? 0.5 * world.lamp : 0)} />

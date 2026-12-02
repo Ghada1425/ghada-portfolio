@@ -113,8 +113,8 @@ h3,
   border: 1px solid var(--line);
   border-radius: 22px;
   background:
-    radial-gradient(70% 55% at 50% 30%, rgba(233, 207, 168, 0.07), transparent 70%),
-    linear-gradient(175deg, #1e1714, #16110f);
+    radial-gradient(70% 55% at 50% 30%, rgba(215, 187, 152, 0.07), transparent 70%),
+    linear-gradient(175deg, #2a211c, #241c18);
   text-align: center;
   transition: border-color 0.4s;
 }
@@ -269,12 +269,12 @@ h3,
 
 .fn-rows a:hover,
 .fn-rows a:focus-visible {
-  background: linear-gradient(90deg, rgba(233, 207, 168, 0.05), transparent 70%);
+  background: linear-gradient(90deg, rgba(215, 187, 152, 0.05), transparent 70%);
 }
 
 html[dir='rtl'] .fn-rows a:hover,
 html[dir='rtl'] .fn-rows a:focus-visible {
-  background: linear-gradient(270deg, rgba(233, 207, 168, 0.05), transparent 70%);
+  background: linear-gradient(270deg, rgba(215, 187, 152, 0.05), transparent 70%);
 }
 
 /* the lamp scene keeps a quiet line of contact links — still readable as the light fades */
@@ -381,7 +381,7 @@ html[dir='rtl'] .fn-hint {
   position: absolute;
   inset: -12% -8%;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(22, 17, 15, 0.72), rgba(22, 17, 15, 0.35) 60%, transparent);
+  background: radial-gradient(closest-side, rgba(36, 28, 24, 0.72), rgba(36, 28, 24, 0.35) 60%, transparent);
   pointer-events: none;
 }
 
@@ -465,7 +465,7 @@ html[dir='rtl'] .fn-hint {
   line-height: 1.3;
   white-space: nowrap;
   letter-spacing: 0.01em;
-  color: rgba(234, 224, 212, 0.82);
+  color: rgba(240, 228, 215, 0.82);
   opacity: 0;
 }
 
@@ -745,7 +745,7 @@ html[dir='rtl'] .pd-count {
   width: 1.5px;
   margin-left: -6px;
   background: var(--champagne);
-  box-shadow: 0 0 10px rgba(233, 207, 168, 0.7);
+  box-shadow: 0 0 10px rgba(215, 187, 152, 0.7);
   opacity: 0;
   pointer-events: none;
 }
@@ -841,7 +841,7 @@ html[dir='rtl'] .pd-count {
   width: 0;
   height: 0;
   pointer-events: none;
-  filter: drop-shadow(0 0 calc(4px + var(--glow) * 8px) rgba(233, 207, 168, calc(0.35 + var(--glow) * 0.45)));
+  filter: drop-shadow(0 0 calc(4px + var(--glow) * 8px) rgba(215, 187, 152, calc(0.35 + var(--glow) * 0.45)));
 }
 
 .lf-c {
@@ -1052,7 +1052,7 @@ html[dir='rtl'] .pd-count {
   width: min(760px, 90%);
   height: 46%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(233, 207, 168, 0.16), rgba(233, 207, 168, 0.05) 55%, transparent);
+  background: radial-gradient(closest-side, rgba(215, 187, 152, 0.16), rgba(215, 187, 152, 0.05) 55%, transparent);
   opacity: 0;
   pointer-events: none;
   z-index: -1;

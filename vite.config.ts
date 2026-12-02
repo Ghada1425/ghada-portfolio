@@ -13,7 +13,7 @@ export default defineConfig(({ command, isPreview }) => ({
   server: { port: 5173 },
   // pre-bundle the three.js line helpers up front so dev never re-optimises mid-session
   optimizeDeps: {
-    include: ['three', '@react-three/fiber', 'gsap', 'gsap/ScrollTrigger', 'three/examples/jsm/lines/LineSegments2.js', 'three/examples/jsm/lines/LineSegmentsGeometry.js', 'three/examples/jsm/lines/LineMaterial.js'],
+    include: ['three', '@react-three/fiber', 'gsap', 'gsap/ScrollTrigger', 'three/examples/jsm/lines/LineSegments2.js', 'three/examples/jsm/lines/LineSegmentsGeometry.js', 'three/examples/jsm/lines/LineMaterial.js', 'three/examples/jsm/environments/RoomEnvironment.js'],
   },
   build: {
     chunkSizeWarningLimit: 1200,

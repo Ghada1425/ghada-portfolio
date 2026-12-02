@@ -4,26 +4,26 @@
    ============================================================ */
 
 :root {
-  --ivory: #eae0d4;
+  --ivory: #f0e4d7;
   --nude: #c9b5a3;
   --mocha: #291e1b;
-  --night: #16110f;
+  --night: #241c18;
   --brown: #8c6e5c;
-  --gold: #ebc79b;
+  --gold: #d7bb98;
   --goldbrown: #a07e5e;
   --olive: #657554;
   --burgundy: #6b3344;
 
   /* written every frame by the 3D atmosphere: 0 = light sky, 1 = dark sky */
   --dark: 1;
-  --sky: #16110f;
+  --sky: #241c18;
   --lamp: 1;
   --progress: 0;
 
   --ink: color-mix(in srgb, var(--ivory) calc(var(--dark) * 100%), var(--mocha));
   --ink-soft: color-mix(in srgb, #cdbcaa calc(var(--dark) * 100%), #5e4b42);
   --accent: color-mix(in srgb, var(--gold) calc(var(--dark) * 100%), var(--brown));
-  --hair: color-mix(in srgb, rgba(235, 199, 155, 0.28) calc(var(--dark) * 100%), rgba(41, 30, 27, 0.16));
+  --hair: color-mix(in srgb, rgba(215, 187, 152, 0.28) calc(var(--dark) * 100%), rgba(41, 30, 27, 0.16));
 
   /* Thmanyah first (when licensed & self-hosted), then refined Google-Fonts alternatives */
   --f-display: 'Thmanyah Serif Display', 'Amiri', 'Noto Naskh Arabic', serif;
@@ -302,7 +302,7 @@ html[dir='rtl'] .sd-award-rule {
 
 .chapters li {
   break-inside: avoid;
-  border-bottom: 1px solid rgba(235, 199, 155, 0.14);
+  border-bottom: 1px solid rgba(215, 187, 152, 0.14);
   animation: rise 0.6s var(--ease) both;
   animation-delay: calc(var(--i) * 28ms);
 }
@@ -628,7 +628,7 @@ html:lang(en) .question {
   color: var(--ivory);
   text-wrap: balance;
   font-feature-settings: 'kern', 'liga', 'calt';
-  text-shadow: 0 0 50px rgba(235, 199, 155, 0.1);
+  text-shadow: 0 0 50px rgba(215, 187, 152, 0.1);
 }
 
 .signature {
@@ -728,8 +728,8 @@ html:lang(en) .question {
   height: 48px;
   margin: -24px 0 0 -24px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, #fff8ec 0%, #f8ebd6 34%, var(--ivory) 56%, rgba(234, 224, 212, 0) 100%);
-  box-shadow: 0 0 60px 18px rgba(235, 199, 155, 0.35);
+  background: radial-gradient(closest-side, #fff8ec 0%, #f8ebd6 34%, var(--ivory) 56%, rgba(240, 228, 215, 0) 100%);
+  box-shadow: 0 0 60px 18px rgba(215, 187, 152, 0.35);
   opacity: 0;
   pointer-events: none;
   will-change: transform;
@@ -739,7 +739,7 @@ html:lang(en) .question {
   position: absolute;
   inset: -140%;
   border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, rgba(235, 199, 155, 0.32) 0deg 1.4deg, transparent 1.4deg 15deg);
+  background: repeating-conic-gradient(from 0deg, rgba(215, 187, 152, 0.32) 0deg 1.4deg, transparent 1.4deg 15deg);
   -webkit-mask: radial-gradient(closest-side, transparent 30%, #000 42%, transparent 100%);
   mask: radial-gradient(closest-side, transparent 30%, #000 42%, transparent 100%);
   opacity: 0;
@@ -756,7 +756,7 @@ html:lang(en) .question {
   font-family: var(--f-sans);
   font-size: 12px;
   text-decoration: none;
-  color: rgba(234, 224, 212, 0.6);
+  color: rgba(240, 228, 215, 0.6);
 }
 
 .op-cue-line {
@@ -1203,7 +1203,7 @@ html:lang(en) .proj-latin {
   width: min(480px, 86vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(235, 199, 155, 0.55), rgba(235, 199, 155, 0.12) 60%, transparent);
+  background: radial-gradient(closest-side, rgba(215, 187, 152, 0.55), rgba(215, 187, 152, 0.12) 60%, transparent);
   z-index: -1;
   pointer-events: none;
 }
@@ -1338,7 +1338,7 @@ html[dir='rtl'] .sd-award-rule {
   height: 610px;
   padding: 9px;
   border-radius: 38px;
-  background: linear-gradient(160deg, #3a2c27, #16110f 60%);
+  background: linear-gradient(160deg, #3a2c27, #241c18 60%);
   box-shadow: 0 50px 90px -40px rgba(41, 30, 27, 0.55), 0 0 0 1px rgba(41, 30, 27, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transform-style: preserve-3d;
   opacity: 0;
@@ -1361,7 +1361,7 @@ html[dir='rtl'] .sd-award-rule {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(234, 224, 212, 0.35);
+  background: rgba(240, 228, 215, 0.35);
 }
 
 .dv-screen {
@@ -1900,7 +1900,7 @@ html[dir='rtl'] .ix-name {
   .mdv-frame {
     position: relative;
     padding: 7px;
-    background: linear-gradient(160deg, #3a2c27, #16110f 60%);
+    background: linear-gradient(160deg, #3a2c27, #241c18 60%);
     box-shadow: 0 40px 70px -40px rgba(41, 30, 27, 0.6);
   }
 
@@ -2343,7 +2343,7 @@ html:lang(en) .pp-d {
 }
 
 .case::backdrop {
-  background: rgba(22, 17, 15, 0.55);
+  background: rgba(36, 28, 24, 0.55);
   backdrop-filter: blur(6px);
 }
 
@@ -2458,7 +2458,7 @@ html[dir='rtl'] .case {
 /* first warmth gathering low at the horizon */
 .dawn-horizon {
   background:
-    radial-gradient(70% 38% at 50% 108%, rgba(235, 199, 155, 0.55), rgba(235, 199, 155, 0.12) 55%, transparent 75%),
+    radial-gradient(70% 38% at 50% 108%, rgba(215, 187, 152, 0.55), rgba(215, 187, 152, 0.12) 55%, transparent 75%),
     linear-gradient(to top, rgba(140, 110, 92, 0.35), transparent 45%);
 }
 
@@ -2466,8 +2466,8 @@ html[dir='rtl'] .case {
 .dawn-haze {
   transform-origin: 50% 100%;
   background:
-    radial-gradient(90% 70% at 50% 100%, rgba(255, 238, 210, 0.98), rgba(240, 214, 176, 0.75) 42%, rgba(235, 199, 155, 0) 80%),
-    linear-gradient(to top, rgba(238, 222, 200, 0.9), rgba(235, 199, 155, 0.15) 60%, rgba(235, 199, 155, 0) 80%);
+    radial-gradient(90% 70% at 50% 100%, rgba(255, 238, 210, 0.98), rgba(240, 214, 176, 0.75) 42%, rgba(215, 187, 152, 0) 80%),
+    linear-gradient(to top, rgba(238, 222, 200, 0.9), rgba(215, 187, 152, 0.15) 60%, rgba(215, 187, 152, 0) 80%);
   filter: blur(18px);
 }
 
@@ -2502,7 +2502,7 @@ html[dir='rtl'] .case {
   margin: -5px 0 0 -5px;
   border-radius: 50%;
   background: #fff6e6;
-  box-shadow: 0 0 0 3px rgba(235, 199, 155, 0.35), 0 0 22px 6px rgba(235, 199, 155, 0.8);
+  box-shadow: 0 0 0 3px rgba(215, 187, 152, 0.35), 0 0 22px 6px rgba(215, 187, 152, 0.8);
 }
 
 .ix-run-latin .ix-spark {
@@ -2578,7 +2578,7 @@ html[dir='rtl'] .case {
   border-color: var(--goldbrown);
   background: var(--goldbrown);
   color: var(--ivory);
-  box-shadow: 0 0 0 7px color-mix(in srgb, var(--gold) 28%, transparent), 0 0 24px rgba(235, 199, 155, 0.6);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--gold) 28%, transparent), 0 0 24px rgba(215, 187, 152, 0.6);
 }
 
 .pt-row:hover .pt-marker {
@@ -2905,7 +2905,7 @@ html:lang(en) .tline-label {
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: #1b1512;
+  background: #1e1815;
   color: var(--ivory);
   opacity: 0;
   --ink: var(--ivory);
@@ -2917,7 +2917,7 @@ html:lang(en) .tline-label {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: #1b1512;
+  background: #1e1815;
   -webkit-mask-image: url(/brand/albilad-mask.png);
   mask-image: url(/brand/albilad-mask.png);
   -webkit-mask-repeat: no-repeat;
@@ -2933,8 +2933,8 @@ html:lang(en) .tline-label {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(234, 224, 212, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(234, 224, 212, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(240, 228, 215, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240, 228, 215, 0.04) 1px, transparent 1px);
   background-size: 100% 70px, 70px 100%;
   -webkit-mask-image: radial-gradient(70% 60% at 50% 55%, #000, transparent);
   mask-image: radial-gradient(70% 60% at 50% 55%, #000, transparent);
@@ -2947,7 +2947,7 @@ html:lang(en) .tline-label {
   top: 92px;
   inset-inline: var(--gutter);
   height: 1px;
-  background: rgba(234, 224, 212, 0.12);
+  background: rgba(240, 228, 215, 0.12);
 }
 
 .xj-progress span {
@@ -3002,7 +3002,7 @@ html[dir='rtl'] .xj-progress span {
   margin: 0 0 10px;
   font-family: var(--f-sans);
   font-size: 12.5px;
-  color: rgba(234, 224, 212, 0.65);
+  color: rgba(240, 228, 215, 0.65);
 }
 
 .xj-dot {
@@ -3047,14 +3047,14 @@ html:lang(en) .xj-spot {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid rgba(234, 224, 212, 0.12);
+  border-top: 1px solid rgba(240, 228, 215, 0.12);
 }
 
 .xj-pt {
   position: relative;
   padding: 11px 0;
   padding-inline-start: 22px;
-  border-bottom: 1px solid rgba(234, 224, 212, 0.1);
+  border-bottom: 1px solid rgba(240, 228, 215, 0.1);
   color: var(--ivory);
 }
 
@@ -3072,7 +3072,7 @@ html:lang(en) .xj-spot {
   margin: 18px 0 8px;
   font-family: var(--f-sans);
   font-size: 12px;
-  color: rgba(234, 224, 212, 0.55);
+  color: rgba(240, 228, 215, 0.55);
 }
 
 .xj-tags {
@@ -3160,7 +3160,7 @@ html[dir='rtl'] .xj-ov-line {
   margin-top: -44px;
   border-radius: 50%;
   border: 1px solid var(--acc);
-  background: #1b1512;
+  background: #1e1815;
   font-family: var(--f-sans);
   font-size: 11.5px;
   color: var(--acc);
@@ -3178,7 +3178,7 @@ html[dir='rtl'] .xj-ov-line {
   margin: 0;
   max-width: 30ch;
   font-size: 0.95em;
-  color: rgba(234, 224, 212, 0.72);
+  color: rgba(240, 228, 215, 0.72);
 }
 
 .xj-ov-final {
@@ -3388,18 +3388,18 @@ html:lang(en) .fn-title {
 .fn-body {
   max-width: 40ch;
   margin-bottom: 7vh;
-  color: rgba(234, 224, 212, 0.75);
+  color: rgba(240, 228, 215, 0.75);
 }
 
 .fn-rows {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid rgba(235, 199, 155, 0.2);
+  border-top: 1px solid rgba(215, 187, 152, 0.2);
 }
 
 .fn-rows li {
-  border-bottom: 1px solid rgba(235, 199, 155, 0.2);
+  border-bottom: 1px solid rgba(215, 187, 152, 0.2);
 }
 
 .fn-rows a {
@@ -3455,7 +3455,7 @@ html[dir='rtl'] .fn-l::after {
 .fn-hint {
   font-family: var(--f-sans);
   font-size: 13px;
-  color: rgba(234, 224, 212, 0.5);
+  color: rgba(240, 228, 215, 0.5);
   text-align: end;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3500,7 +3500,7 @@ html[dir='rtl'] .fn-rows a:hover .fn-arrow {
 
 .lit {
   color: color-mix(in srgb, #fbf0dd calc(var(--lamp) * 100%), #6f5a4f);
-  text-shadow: 0 0 calc(var(--lamp) * 24px) rgba(235, 199, 155, calc(var(--lamp) * 0.45));
+  text-shadow: 0 0 calc(var(--lamp) * 24px) rgba(215, 187, 152, calc(var(--lamp) * 0.45));
 }
 
 .fn-question {
@@ -3538,12 +3538,12 @@ html[dir='rtl'] .fn-rows a:hover .fn-arrow {
   margin: 0;
   font-family: var(--f-sans);
   font-size: 12px;
-  color: rgba(234, 224, 212, 0.45);
+  color: rgba(240, 228, 215, 0.45);
 }
 
 .fn-copy a {
   text-decoration: none;
-  border-bottom: 1px solid rgba(235, 199, 155, 0.35);
+  border-bottom: 1px solid rgba(215, 187, 152, 0.35);
 }
 
 /* ============================================================
@@ -3618,7 +3618,7 @@ html[dir='rtl'] .cp a {
   transform: scale(1.6);
   background: #fff3df;
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(235, 199, 155, 0.25), 0 0 14px 3px rgba(235, 199, 155, 0.7);
+  box-shadow: 0 0 0 3px rgba(215, 187, 152, 0.25), 0 0 14px 3px rgba(215, 187, 152, 0.7);
 }
 
 .cp-label {
@@ -4142,7 +4142,7 @@ html:lang(en) .ab-statement {
   bottom: 17px;
   inset-inline-start: 16px;
   width: 1px;
-  background: rgba(234, 224, 212, 0.14);
+  background: rgba(240, 228, 215, 0.14);
 }
 
 .xj-rail-fill {
@@ -4165,10 +4165,10 @@ html:lang(en) .ab-statement {
   height: 33px;
   border-radius: 50%;
   border: 1px solid var(--acc);
-  background: #1b1512;
+  background: #1e1815;
   font-family: var(--f-sans);
   font-size: 11px;
-  color: color-mix(in srgb, var(--acc) calc(var(--lit) * 100%), rgba(234, 224, 212, 0.45));
+  color: color-mix(in srgb, var(--acc) calc(var(--lit) * 100%), rgba(240, 228, 215, 0.45));
   box-shadow: 0 0 calc(var(--lit) * 22px) color-mix(in srgb, var(--acc) 55%, transparent);
 }
 
@@ -4176,7 +4176,7 @@ html:lang(en) .ab-statement {
   font-family: var(--f-sans);
   font-size: 12px;
   white-space: nowrap;
-  color: rgba(234, 224, 212, calc(0.35 + var(--lit) * 0.5));
+  color: rgba(240, 228, 215, calc(0.35 + var(--lit) * 0.5));
 }
 
 .xj-cards {
@@ -4762,7 +4762,7 @@ html:lang(en) .ab-statement {
   --ms: 1.6;
   position: absolute;
   inset: 0;
-  background: #1b1512;
+  background: #1e1815;
   -webkit-mask-image: url(/brand/albilad-mask.png);
   mask-image: url(/brand/albilad-mask.png);
   -webkit-mask-repeat: no-repeat;
@@ -4789,7 +4789,7 @@ html:lang(en) .ab-statement {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: #1b1512;
+  background: #1e1815;
   opacity: 0;
 }
 
@@ -4799,8 +4799,8 @@ html:lang(en) .ab-statement {
   --ink: var(--ivory);
   --ink-soft: #cdbcaa;
   --accent: var(--gold);
-  --hair: rgba(235, 199, 155, 0.18);
-  background: #1b1512;
+  --hair: rgba(215, 187, 152, 0.18);
+  background: #1e1815;
   color: var(--ivory);
   padding: 8vh 0 var(--space);
 }
@@ -4835,7 +4835,7 @@ html:lang(en) .ab-statement {
   margin-top: 2px;
   font-family: var(--f-sans);
   font-size: 12.5px;
-  color: rgba(234, 224, 212, 0.6);
+  color: rgba(240, 228, 215, 0.6);
 }
 
 .xt-title {
@@ -4848,7 +4848,7 @@ html:lang(en) .ab-statement {
 
 .xt-lead {
   max-width: 40ch;
-  color: rgba(234, 224, 212, 0.82);
+  color: rgba(240, 228, 215, 0.82);
 }
 
 .xt-list {
@@ -4864,7 +4864,7 @@ html:lang(en) .ab-statement {
   inset-block: 18px 30px;
   inset-inline-start: 17px;
   width: 1px;
-  background: rgba(234, 224, 212, 0.14);
+  background: rgba(240, 228, 215, 0.14);
 }
 
 .xt-fill {
@@ -4897,10 +4897,10 @@ html:lang(en) .ab-statement {
   height: 35px;
   border-radius: 50%;
   border: 1px solid var(--acc);
-  background: #1b1512;
+  background: #1e1815;
   font-family: var(--f-sans);
   font-size: 11px;
-  color: color-mix(in srgb, var(--acc) calc(var(--lit) * 100%), rgba(234, 224, 212, 0.5));
+  color: color-mix(in srgb, var(--acc) calc(var(--lit) * 100%), rgba(240, 228, 215, 0.5));
   box-shadow: 0 0 calc(var(--lit) * 24px) color-mix(in srgb, var(--acc) 55%, transparent);
 }
 
@@ -4912,7 +4912,7 @@ html:lang(en) .ab-statement {
   margin: 6px 0 6px;
   font-family: var(--f-sans);
   font-size: 12.5px;
-  color: rgba(234, 224, 212, 0.6);
+  color: rgba(240, 228, 215, 0.6);
 }
 
 .xt-name {
@@ -4942,14 +4942,14 @@ html:lang(en) .xt-spot {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid rgba(234, 224, 212, 0.12);
+  border-top: 1px solid rgba(240, 228, 215, 0.12);
 }
 
 .xt-pts li {
   position: relative;
   padding: 12px 0;
   padding-inline-start: 22px;
-  border-bottom: 1px solid rgba(234, 224, 212, 0.1);
+  border-bottom: 1px solid rgba(240, 228, 215, 0.1);
   color: var(--ivory);
 }
 
@@ -4967,7 +4967,7 @@ html:lang(en) .xt-spot {
   margin: 18px 0 8px;
   font-family: var(--f-sans);
   font-size: 12px;
-  color: rgba(234, 224, 212, 0.55);
+  color: rgba(240, 228, 215, 0.55);
 }
 
 .xt-tags {
@@ -5004,7 +5004,7 @@ html:lang(en) .xt-spot {
   gap: 3vh;
   margin-top: 4vh;
   padding-top: 8vh;
-  border-top: 1px solid rgba(234, 224, 212, 0.12);
+  border-top: 1px solid rgba(240, 228, 215, 0.12);
   text-align: center;
 }
 
@@ -5046,7 +5046,7 @@ html:lang(en) .xt-spot {
   height: 34px;
   border-radius: 50%;
   border: 1px solid var(--acc);
-  background: #1b1512;
+  background: #1e1815;
   font-family: var(--f-sans);
   font-size: 11px;
   color: var(--acc);
@@ -5063,7 +5063,7 @@ html:lang(en) .xt-spot {
 .xt-reflect {
   max-width: 44ch;
   margin: 2vh 0 0;
-  color: rgba(234, 224, 212, 0.78);
+  color: rgba(240, 228, 215, 0.78);
 }
 
 .xt-final {
@@ -5168,7 +5168,7 @@ html:lang(en) .xt-spot {
   width: min(70vw, 620px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(235, 199, 155, 0.32), rgba(235, 199, 155, 0.08) 55%, transparent 75%);
+  background: radial-gradient(closest-side, rgba(215, 187, 152, 0.32), rgba(215, 187, 152, 0.08) 55%, transparent 75%);
   opacity: 0;
 }
 
@@ -5225,7 +5225,7 @@ html:lang(en) .xt-spot {
 .ci-light {
   fill: #fff3df;
   stroke: var(--gold);
-  filter: drop-shadow(0 0 8px rgba(235, 199, 155, 0.9));
+  filter: drop-shadow(0 0 8px rgba(215, 187, 152, 0.9));
 }
 
 .ci-tick {
@@ -5287,7 +5287,7 @@ html:lang(en) .ci-title {
 }
 
 .ci-finale .ci-halo {
-  background: radial-gradient(closest-side, rgba(235, 199, 155, 0.22), transparent 70%);
+  background: radial-gradient(closest-side, rgba(215, 187, 152, 0.22), transparent 70%);
 }
 
 /* the GROW intro lives inside the reading column */
@@ -5498,10 +5498,10 @@ html:lang(en) .ci-title {
    nude details, champagne light. Surfaces are lifted browns, never ivory.
    ============================================================ */
 :root {
-  --surface: #1e1714;
-  --surface-2: #251c18;
-  --line: rgba(234, 224, 212, 0.14);
-  --champagne: #e9cfa8;
+  --surface: #2a211c;
+  --surface-2: #2e2520;
+  --line: rgba(240, 228, 215, 0.14);
+  --champagne: #d7bb98;
 }
 
 body {
@@ -5566,7 +5566,7 @@ body {
   background: color-mix(in srgb, var(--night) 92%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(234, 224, 212, 0.07);
+  border-bottom: 1px solid rgba(240, 228, 215, 0.07);
 }
 
 .hdr-mono {
@@ -5946,7 +5946,7 @@ html:lang(en) .sk-l {
 .ix-dot.on::before {
   background: #fff3e0;
   border-color: var(--champagne);
-  box-shadow: 0 0 16px 4px rgba(233, 207, 168, 0.55);
+  box-shadow: 0 0 16px 4px rgba(215, 187, 152, 0.55);
   transform: scale(1.15);
 }
 

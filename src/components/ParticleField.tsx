@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
+import { whenNear } from '../hooks/scroll';
 import { PointRenderer, rng, tube, torus, sphere, box, disc, scatter, fit, buildMesh, type Cloud, type Mesh, type V3 } from './PointCloud';
 
 /**
@@ -116,10 +117,13 @@ export default function ParticleField({ api }: { api: Ref<FieldApi>; centers?: n
     const mobile = window.innerWidth < 640;
     const n = mobile ? 1500 : 2800;
     const s = state.current;
-    s.R = new PointRenderer(c, n, 5);
-    s.data = formations(n);
-    // a woven wireframe for each finished figure (a subset of points, nearest neighbours)
-    s.meshes = s.data.figs.map((f) => buildMesh(f, mobile ? 420 : 760, 2, mobile ? 0.3 : 0.24));
+    const cancel = whenNear(c, () => {
+      s.R = new PointRenderer(c, n, 5);
+      s.data = formations(n);
+      // a woven wireframe for each finished figure (a subset of points, nearest neighbours)
+      s.meshes = s.data.figs.map((f) => buildMesh(f, mobile ? 420 : 760, 2, mobile ? 0.3 : 0.24));
+      fitSize();
+    });
     const fitSize = () => {
       s.R?.resize();
       draw();
@@ -128,7 +132,10 @@ export default function ParticleField({ api }: { api: Ref<FieldApi>; centers?: n
     const ro = new ResizeObserver(fitSize);
     ro.observe(c);
     // motion is scroll-only: the figure is redrawn whenever the scroll position changes
-    return () => ro.disconnect();
+    return () => {
+      cancel();
+      ro.disconnect();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

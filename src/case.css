@@ -9,7 +9,7 @@
   --accent: var(--champagne);
   --hair: var(--line);
   --sky: var(--surface);
-  background: linear-gradient(170deg, #201814, #16110f 70%);
+  background: linear-gradient(170deg, #1e1815, #241c18 70%);
   border-inline-start: 1px solid var(--line);
   overscroll-behavior: contain;
 }
@@ -42,8 +42,8 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   background:
-    radial-gradient(60% 70% at 70% 50%, rgba(233, 207, 168, 0.1), transparent 70%),
-    #140f0d;
+    radial-gradient(60% 70% at 70% 50%, rgba(215, 187, 152, 0.1), transparent 70%),
+    #1e1815;
 }
 
 .cv-svg {
@@ -113,7 +113,7 @@
   font-size: 13px;
   line-height: 1.6;
   color: var(--ivory);
-  background: rgba(233, 207, 168, 0.06);
+  background: rgba(215, 187, 152, 0.06);
 }
 
 .cv-badge-dot {
@@ -146,7 +146,7 @@
   padding: 12px clamp(20px, 4.5vw, 56px);
   overflow-x: auto;
   scrollbar-width: none;
-  background: color-mix(in srgb, #18120f 92%, transparent);
+  background: color-mix(in srgb, #1e1815 92%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -264,7 +264,7 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: rgba(234, 224, 212, 0.03);
+  background: rgba(240, 228, 215, 0.03);
   font-family: var(--f-sans);
   font-size: 14px;
   line-height: 1.7;
@@ -274,7 +274,7 @@
 
 .cv-cards li:hover {
   border-color: color-mix(in srgb, var(--champagne) 50%, transparent);
-  background: rgba(233, 207, 168, 0.06);
+  background: rgba(215, 187, 152, 0.06);
 }
 
 .cv-card-n {
@@ -350,7 +350,7 @@
   }
   60% {
     background: #fff3e0;
-    box-shadow: 0 0 14px 4px rgba(233, 207, 168, 0.6);
+    box-shadow: 0 0 14px 4px rgba(215, 187, 152, 0.6);
   }
   to {
     transform: scale(1);
@@ -396,7 +396,7 @@
   padding: clamp(18px, 3vw, 28px);
   border: 1px solid color-mix(in srgb, var(--champagne) 30%, transparent);
   border-radius: 16px;
-  background: radial-gradient(80% 120% at 85% 0%, rgba(233, 207, 168, 0.12), transparent 70%);
+  background: radial-gradient(80% 120% at 85% 0%, rgba(215, 187, 152, 0.12), transparent 70%);
 }
 
 .cv-sec-b .cv-out-big {
@@ -502,7 +502,7 @@
 }
 
 .cv-hub-glow {
-  fill: rgba(233, 207, 168, 0.14);
+  fill: rgba(215, 187, 152, 0.14);
 }
 
 .cv-node-g,
@@ -517,7 +517,7 @@
 }
 
 .cv-card-shape {
-  fill: rgba(234, 224, 212, 0.05);
+  fill: rgba(240, 228, 215, 0.05);
   stroke: var(--nude);
   stroke-opacity: 0.45;
 }

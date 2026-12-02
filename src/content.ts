@@ -113,6 +113,12 @@ const ar = {
     awardDetail: 'الملتقى العلمي الرابع عشر بجامعة الجوف — مسار التطبيقات الإلكترونية.',
     reflection: 'لم يكن الإنجاز مجرد مركز نحصل عليه؛ بل تتويجًا لرحلة بدأت بفكرة، ونمت بالتعاون والتجربة والعمل.',
     cta: 'استكشف مشروع سَدى ←',
+    screensTitle: 'من داخل التطبيق',
+    screens: [
+      { title: 'الصفحة الرئيسية', text: 'مؤشرات الازدحام والمياه والصيانة.', alt: 'شاشة سَدى الرئيسية: مؤشرات حديقة النخيل وزر Live View' },
+      { title: 'الواقع المعزز', text: 'تجربة AR Live View داخل الحديقة.', alt: 'شاشة سَدى: تقنية الواقع المعزز Live View' },
+      { title: 'إنشاء حساب', text: 'التسجيل بالبريد الإلكتروني أو حساب Google.', alt: 'شاشة سَدى: إنشاء حساب جديد' },
+    ],
     ui: { crowd: 'الازدحام', water: 'المياه', care: 'الصيانة', assistant: 'سليل', ar: 'AR Live View' },
     team: 'مشروع تخرّج جماعي',
     stageNote: 'تكوين توضيحي مبني على مزايا التطبيق — ليس لقطة شاشة',
@@ -141,6 +147,13 @@ const ar = {
     status: 'قيد التطوير والتحسين.',
     reflection: 'في GROW، لم تكن النباتات مجرد هوية بصرية؛ كانت لغة تعبّر عن الاختلاف والنمو والإمكانات.',
     cta: 'استكشف منصة نمو ←',
+    screensTitle: 'من داخل المنصة',
+    screens: [
+      { title: 'الصفحة الرئيسية', text: 'لكل إنسان طريقته في الازدهار.', alt: 'الصفحة الرئيسية لمنصة GROW' },
+      { title: 'ثلاث تجارب', text: 'GROW Me وGROW Edu وGROW Folio.', alt: 'منصة GROW: بطاقات التجارب الثلاث' },
+      { title: 'أنماط GROW Me', text: 'ستة عشر نمطًا نباتيًا لطرق السعي نحو الأهداف.', alt: 'منصة GROW: أنماط GROW Me النباتية' },
+      { title: 'GROW Folio', text: 'أداة مرنة لإنشاء تقييمات واستبيانات مخصصة.', alt: 'منصة GROW: دفاتر GROW Folio' },
+    ],
   },
   experience: {
     index: '06',
@@ -417,6 +430,12 @@ const en: Copy = {
     awardDetail: "Jouf University's 14th Scientific Forum, E-Applications track.",
     reflection: 'The award was more than a ranking—it marked the end of a journey shaped by an idea, teamwork, experimentation, and care.',
     cta: 'Explore SADA →',
+    screensTitle: 'Inside the app',
+    screens: [
+      { title: 'Home', text: 'Park crowding, water and maintenance indicators.', alt: 'SADA home screen: indicators for a park and the Live View button' },
+      { title: 'AR Live View', text: 'Augmented reality, inside the park itself.', alt: 'SADA screen: AR Live View' },
+      { title: 'Create account', text: 'Sign up with email or a Google account.', alt: 'SADA screen: creating an account' },
+    ],
     ui: { crowd: 'Crowding', water: 'Water', care: 'Maintenance', assistant: 'Saleel', ar: 'AR Live View' },
     team: 'Team graduation project',
     stageNote: 'Illustrative composition of the app’s features — not a screenshot',
@@ -445,6 +464,13 @@ const en: Copy = {
     status: 'In development and refinement.',
     reflection: 'In GROW, plants are more than a visual motif. They are a language for individuality, growth, and possibility.',
     cta: 'Explore GROW →',
+    screensTitle: 'Inside the platform',
+    screens: [
+      { title: 'Landing page', text: 'Everyone has their own way of flourishing.', alt: 'GROW landing page' },
+      { title: 'Three experiences', text: 'GROW Me, GROW Edu and GROW Folio.', alt: 'GROW: the three experience cards' },
+      { title: 'GROW Me archetypes', text: 'Sixteen botanical pictures of how people pursue their goals.', alt: 'GROW: the GROW Me botanical archetypes' },
+      { title: 'GROW Folio', text: 'Create flexible, custom assessments and questionnaires.', alt: 'GROW: the GROW Folio journals' },
+    ],
   },
   experience: {
     index: '06',

@@ -29,8 +29,8 @@ export function AlbiladNetwork() {
     <svg className="net net-al" viewBox="0 0 400 400" aria-hidden="true">
       <defs>
         <radialGradient id="al-glow">
-          <stop offset="0" stopColor="#ebc79b" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#ebc79b" stopOpacity="0" />
+          <stop offset="0" stopColor="#d7bb98" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#d7bb98" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle className="net-glow" cx="200" cy="200" r="230" fill="url(#al-glow)" />
@@ -86,8 +86,8 @@ export function AipNetwork() {
     <svg className="net net-aip" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       <defs>
         <radialGradient id="aip-glow">
-          <stop offset="0" stopColor="#e9cfa8" stopOpacity="0.16" />
-          <stop offset="1" stopColor="#e9cfa8" stopOpacity="0" />
+          <stop offset="0" stopColor="#d7bb98" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#d7bb98" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle className="net-glow" cx={W / 2} cy={H / 2} r="190" fill="url(#aip-glow)" />

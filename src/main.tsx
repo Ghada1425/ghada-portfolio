@@ -5,6 +5,7 @@ import App from './App';
 import './styles.css';
 import './case.css';
 import './polish.css';
+import './mocha.css';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 

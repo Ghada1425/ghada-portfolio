@@ -153,6 +153,17 @@ export function useReveals(ref: RefObject<HTMLElement | null>, deps: unknown[] =
   }, deps);
 }
 
+/** Run heavy preparation only when an element is about a screen away, never during page load. */
+export function whenNear(el: Element, run: () => void, margin = '130% 0px') {
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    run();
+  }, { rootMargin: margin });
+  io.observe(el);
+  return () => io.disconnect();
+}
+
 export { gsap, ScrollTrigger };
 
 if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __ST: typeof ScrollTrigger }).__ST = ScrollTrigger;

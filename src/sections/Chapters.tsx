@@ -1,19 +1,20 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useLang } from '../i18n';
 import { LINKS } from '../content';
-import { useReveals, useStageTimeline, prefersReduced, gsap, ScrollTrigger } from '../hooks/scroll';
+import { useReveals, useStageTimeline, prefersReduced, ScrollTrigger } from '../hooks/scroll';
 import TechLine from '../components/TechLine';
 import { world } from '../world/store';
 import { Words, Kicker, WaveSentence, Wordmark, Signature, CaseStudy } from '../components/ui';
 import { PROJECT_SCREENS } from '../components/brand';
 import ChapterIntro from '../components/ChapterIntro';
 import { AlbiladNetwork, AipNetwork, buildNetwork } from '../components/networks';
-import { ProjectStage, ProjectStageStatic } from '../components/ProjectStage';
+import DeviceShowcase from '../components/devices/DeviceShowcase';
 import ProcessArt from '../components/ProcessArt';
 import FlowIntro from '../components/FlowIntro';
 import { CaseView, CvCards, CvProcess, CvTech, SadaDiagram, GrowDiagram, WorkDiagram } from '../components/CaseView';
 import Trophies from '../components/Trophies';
 import MindField, { type MindDrive } from '../components/MindField';
+import WorkForms, { type FormsApi } from '../components/WorkForms';
 import ParticleField, { type FieldApi, phase } from '../components/ParticleField';
 
 /** Same hold/travel mapping the 3D particles use — captions land exactly on each formation. */
@@ -38,20 +39,17 @@ export function Opening() {
   useStageTimeline(ref, (tl, q) => {
     const proxy = { p: 0 };
     // explicit start values: the intro fade-ins may still be at 0 when this timeline is built
-    tl.fromTo(q('.op-cue'), { opacity: 1 }, { opacity: 0, duration: 0.04 }, 0)
-      // the network behind the name gathers into one thread, then hands over to the sentence
-      .fromTo(mind, { p: 0 }, { p: 1, duration: 0.5, ease: 'none' }, 0)
-      .fromTo(q('.mind'), { opacity: 1 }, { opacity: 0, duration: 0.12, immediateRender: false }, 0.5)
+    tl.fromTo(q('.op-cue'), { opacity: 1 }, { opacity: 0, duration: 0.03 }, 0)
+      // the same nodes become data, then a neural architecture, then a working system — each one rests before the next
+      .fromTo(mind, { p: 0 }, { p: 1, duration: 0.86, ease: 'none' }, 0)
       // the sentence beneath the signature travels along its curve — scroll is the only engine
-      .to(proxy, { p: 1, duration: 0.56, onUpdate: () => wave.current?.(proxy.p) }, 0.02)
-      .fromTo(q('.op-wave'), { opacity: 1 }, { opacity: 0, duration: 0.06, immediateRender: false }, 0.54)
-      // morning: a low warmth gathers at the horizon…
-      .fromTo(q('.dawn-horizon'), { opacity: 0, yPercent: 30 }, { opacity: 1, yPercent: 0, duration: 0.14, ease: 'sine.out' }, 0.52)
-      .fromTo(q('.op-id'), { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -18, filter: 'blur(4px)', duration: 0.12, immediateRender: false }, 0.6)
-      // …then rises and diffuses through the room
-      .fromTo(q('.dawn-haze'), { opacity: 0, yPercent: 60, scaleY: 0.6 }, { opacity: 1, yPercent: 0, scaleY: 1, duration: 0.2, ease: 'sine.inOut' }, 0.6)
-      .fromTo(q('.dawn-shadow'), { opacity: 1 }, { opacity: 0, duration: 0.2 }, 0.66)
-      .fromTo(q('.dawn-fill'), { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'sine.in' }, 0.82);
+      .to(proxy, { p: 1, duration: 0.5, onUpdate: () => wave.current?.(proxy.p) }, 0.02)
+      .fromTo(q('.op-wave'), { opacity: 1 }, { opacity: 0, duration: 0.05, immediateRender: false }, 0.49)
+      // the finished system and the name leave together, into a low warmth
+      .fromTo(q('.mind'), { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 0.87)
+      .fromTo(q('.op-id'), { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -18, filter: 'blur(4px)', duration: 0.1, immediateRender: false }, 0.88)
+      .fromTo(q('.dawn-horizon'), { autoAlpha: 0, yPercent: 30 }, { autoAlpha: 1, yPercent: 0, duration: 0.07, ease: 'sine.out' }, 0.84)
+      .to(q('.dawn-horizon'), { autoAlpha: 0, duration: 0.07 }, 0.93);
   }, [lang]);
   return (
     <Chapter id="opening" label={t.nav.chapters[0]} sectionRef={ref}>
@@ -60,8 +58,6 @@ export function Opening() {
           <MindField drive={mind} />
           <span className="dawn-shadow" />
           <span className="dawn-horizon" />
-          <span className="dawn-haze" />
-          <span className="dawn-fill" />
         </div>
         <div className="op-center">
           <div className="op-id">
@@ -245,136 +241,146 @@ export function Projects() {
     [lang],
     { start: 'top 80%', end: 'center 50%' },
   );
-  const sadaL = { ...s.ui, team: s.team };
-  const growL = { products: g.products.map((p) => ({ name: p.name, local: p.local })), status: g.status };
+  const shots = (kind: 'sada' | 'grow', screens: { title: string; alt: string }[]) => (
+    <ul className={`cv-shots cv-shots-${kind}`}>
+      {screens.map((x, i) => (
+        <li key={x.title}>
+          <img src={PROJECT_SCREENS[kind][i]} alt={x.alt} loading="lazy" />
+          <span>{x.title}</span>
+        </li>
+      ))}
+    </ul>
+  );
   return (
-    <div className="duo" ref={wrapRef}>
-      <div className="wrap duo-grid">
-        <div className="duo-text">
-          <p className="kicker duo-kicker" data-reveal>
-            <span className="kicker-n">03—04</span>
-            <span className="kicker-rule" aria-hidden="true" />
-            <span>{t.work.featured}</span>
-          </p>
-          <Chapter id="sada" label={s.name} sectionRef={sadaRef} className="pj-sec">
-            <header className="proj-head">
+    <div className="featured" ref={wrapRef}>
+      <Chapter id="sada" label={s.name} sectionRef={sadaRef}>
+        <DeviceShowcase
+          kind="sada"
+          steps={s.screens.map((x, i) => ({ ...x, src: PROJECT_SCREENS.sada[i] }))}
+          head={
+            <header className="dvx-head">
               <Kicker index={s.index}>{s.category}</Kicker>
-              <p className="status team" data-reveal>
-                <span className="status-dot" aria-hidden="true" />
-                {s.team}
-              </p>
-              <h2 className="proj-name" data-reveal>
+              <h2 className="proj-name">
                 <span>{s.name}</span>
                 <span className="proj-latin" lang={lang === 'ar' ? 'en' : 'ar'}>
                   {s.latin}
                 </span>
               </h2>
-              <Words as="p" className="title" text={s.title} />
+              <p className="dvx-title">{s.title}</p>
             </header>
-            <ProjectStageStatic kind="sada" sada={sadaL} grow={growL} note={s.stageNote} />
-            <div className="pj-block" data-reveal>
-              <span className="label">{s.questionLabel}</span>
-              <p className="question">{s.question}</p>
-              <p>{s.body}</p>
-            </div>
-            <div className="pj-block">
-              <h3 className="label" data-reveal>
-                {s.featuresTitle}
-              </h3>
-              <ul className="feat">
-                {s.features.map((f, i) => (
-                  <li key={i} data-reveal>
-                    <span className="feat-n">{String(i + 1).padStart(2, '0')}</span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="pj-block" data-reveal>
-              <h3 className="label">{s.roleTitle}</h3>
-              <p className="lead">{s.role}</p>
-              <TechLine items={s.tech} label={s.techTitle} />
-            </div>
-            <div className="sd-award" ref={awardRef}>
-              <span className="sd-award-glow" aria-hidden="true" />
-              <p className="sd-award-no" aria-hidden="true">
-                {s.awardNo}
-              </p>
+          }
+          cta={
+            <button className="cta" onClick={() => setOpen('sada')} aria-haspopup="dialog">
+              {s.cta}
+            </button>
+          }
+        />
+        <div className="wrap pjx">
+          <div className="pjx-q" data-reveal>
+            <span className="label">{s.questionLabel}</span>
+            <p className="question">{s.question}</p>
+          </div>
+          <p className="pjx-body" data-reveal>
+            {s.body}
+          </p>
+          <div className="pjx-feat">
+            <h3 className="label" data-reveal>
+              {s.featuresTitle}
+            </h3>
+            <ul className="feat">
+              {s.features.map((f, i) => (
+                <li key={i} data-reveal>
+                  <span className="feat-n">{String(i + 1).padStart(2, '0')}</span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="pjx-role" data-reveal>
+            <h3 className="label">{s.roleTitle}</h3>
+            <p className="lead">{s.role}</p>
+            <p className="pjx-team">{s.team}</p>
+            <TechLine items={s.tech} label={s.techTitle} />
+          </div>
+          <div className="sd-award" ref={awardRef}>
+            <span className="sd-award-glow" aria-hidden="true" />
+            <p className="sd-award-no" aria-hidden="true">
+              {s.awardNo}
+            </p>
+            <div>
               <span className="sd-award-rule" aria-hidden="true" />
               <p className="sd-award-t">{s.award}</p>
               <p className="sd-award-d">{s.awardDetail}</p>
             </div>
-            <p className="spotlight" data-reveal>
-              {s.reflection}
-            </p>
-            <div data-reveal>
-              <button className="cta" onClick={() => setOpen('sada')} aria-haspopup="dialog">
-                {s.cta}
-              </button>
-            </div>
-          </Chapter>
+          </div>
+          <p className="spotlight pjx-end" data-reveal>
+            {s.reflection}
+          </p>
+        </div>
+      </Chapter>
 
-          <Chapter id="grow" label={g.name} sectionRef={growRef} className="pj-sec">
-            <ChapterIntro kind="grow" index={g.index} title={t.nav.chapters[4]} sub={g.category} />
-            <header className="proj-head">
+      <Chapter id="grow" label={g.name} sectionRef={growRef}>
+        <DeviceShowcase
+          kind="grow"
+          steps={g.screens.map((x, i) => ({ ...x, src: PROJECT_SCREENS.grow[i] }))}
+          head={
+            <header className="dvx-head">
               <Kicker index={g.index}>{g.category}</Kicker>
-              <h2 className="proj-name" data-reveal>
+              <h2 className="proj-name">
                 <span lang="en">GROW</span>
                 {lang === 'ar' && <span className="proj-latin">نمو</span>}
               </h2>
-              <p className="status" data-reveal>
-                <span className="status-dot" aria-hidden="true" />
-                {g.statusTitle}: {g.status}
-              </p>
-              <Words as="p" className="title" text={g.title} />
+              <p className="dvx-title">{g.title}</p>
             </header>
-            <ProjectStageStatic kind="grow" sada={sadaL} grow={growL} />
-            <div className="pj-block" data-reveal>
-              <p className="lead">{g.intro}</p>
-              <span className="label">{g.questionLabel}</span>
-              <p className="question">{g.question}</p>
-              <p>{g.body}</p>
-            </div>
-            <div className="pj-block">
-              <h3 className="label" data-reveal>
-                {g.productsTitle}
-              </h3>
-              <ol className="gr-products">
-                {g.products.map((p) => (
-                  <li key={p.n} className="gr-product" data-reveal>
-                    <span className="feat-n">{p.n}</span>
-                    <div>
-                      <h4>
-                        <span dir="ltr">{p.name}</span>
-                        {p.local && <span className="gr-local"> | {p.local}</span>}
-                      </h4>
-                      <p>{p.d}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="pj-block" data-reveal>
-              <h3 className="label">{g.roleTitle}</h3>
-              <p className="lead">{g.role}</p>
-              <TechLine items={g.tech} label={g.techTitle} />
-            </div>
-            <p className="spotlight" data-reveal>
-              {g.reflection}
-            </p>
-            <div data-reveal>
-              <button className="cta" onClick={() => setOpen('grow')} aria-haspopup="dialog">
-                {g.cta}
-              </button>
-            </div>
-          </Chapter>
-        </div>
-        <div className="duo-visual" aria-hidden="true">
-          <div className="duo-sticky">
-            <ProjectStage trigger={wrapRef} sada={sadaL} grow={growL} note={s.stageNote} deps={[lang]} />
+          }
+          cta={
+            <button className="cta" onClick={() => setOpen('grow')} aria-haspopup="dialog">
+              {g.cta}
+            </button>
+          }
+        />
+        <div className="wrap pjx">
+          <div className="pjx-q" data-reveal>
+            <span className="label">{g.questionLabel}</span>
+            <p className="question">{g.question}</p>
           </div>
+          <div className="pjx-body" data-reveal>
+            <p>{g.intro}</p>
+            <p>{g.body}</p>
+          </div>
+          <div className="pjx-feat">
+            <h3 className="label" data-reveal>
+              {g.productsTitle}
+            </h3>
+            <ol className="gr-products">
+              {g.products.map((p) => (
+                <li key={p.n} className="gr-product" data-reveal>
+                  <span className="feat-n">{p.n}</span>
+                  <div>
+                    <h4>
+                      <span dir="ltr">{p.name}</span>
+                      {p.local && <span className="gr-local"> | {p.local}</span>}
+                    </h4>
+                    <p>{p.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="pjx-role" data-reveal>
+            <h3 className="label">{g.roleTitle}</h3>
+            <p className="lead">{g.role}</p>
+            <p className="status">
+              <span className="status-dot" aria-hidden="true" />
+              {g.statusTitle}: {g.status}
+            </p>
+            <TechLine items={g.tech} label={g.techTitle} />
+          </div>
+          <p className="spotlight pjx-end" data-reveal>
+            {g.reflection}
+          </p>
         </div>
-      </div>
+      </Chapter>
 
       <CaseStudy open={open === 'sada'} onClose={() => setOpen(null)} title={s.name} closeLabel={t.drawer.close}>
         <CaseView
@@ -389,7 +395,7 @@ export function Projects() {
             badge: { kind: 'award', text: `${s.award} — ${s.awardDetail}` },
             art: <SadaDiagram labels={s.ui} />,
             sections: [
-              { key: 'overview', label: cs.overview, body: <><p>{s.body}</p><p className="cv-meta">{s.team}</p></> },
+              { key: 'overview', label: cs.overview, body: <><p>{s.body}</p><p className="cv-meta">{s.team}</p>{shots('sada', s.screens)}</> },
               { key: 'challenge', label: cs.challenge, body: <p className="cv-quote">{s.question}</p> },
               { key: 'solution', label: cs.solution, body: <><p className="cv-lead">{s.featuresTitle}</p><CvCards items={s.features} /></> },
               { key: 'role', label: cs.role, body: <p>{s.role}</p> },
@@ -431,9 +437,7 @@ export function Projects() {
                   <>
                     <p>{g.intro}</p>
                     <p>{g.body}</p>
-                    <figure className="cv-shot">
-                      <img src={PROJECT_SCREENS.grow} alt={lang === 'ar' ? 'لقطة من واجهة منصة نمو' : 'Screenshot of the GROW interface'} loading="lazy" />
-                    </figure>
+                    {shots('grow', g.screens)}
                   </>
                 ),
               },
@@ -482,26 +486,16 @@ export function Projects() {
 /* ================================================================== */
 /* 05 — More work: an editorial project index                           */
 /* ================================================================== */
-type TimelineProject = {
-  n: string;
-  name: string;
-  latin?: string;
-  category: string;
-  concept: string;
-  contribution?: string;
-  features?: string[];
-  tech: string[];
-  visual?: { src: string; kind: 'logo' | 'shot' };
-  link?: string;
-};
+type TimelineProject = { n: string; name: string; category: string; concept: string; domain: string[]; tech: string[] };
 
 /** Every documented project, built only from the content file (no invented fields). */
 function useProjects(): TimelineProject[] {
   const { t } = useLang();
-  const w = t.work;
-  // technologies named inside a project's own tag (e.g. "Python · Automation")
-  const techFromTag = (tag: string) => tag.split('·').map((x) => x.trim()).filter((x) => /^(Python|React|JavaScript|SQL|Power BI|Excel|Figma|Flutter|Firebase|Supabase|Java)$/.test(x));
-  return w.items.map((it, i) => ({ n: String(i + 1).padStart(2, '0'), name: it.name, category: it.tag, concept: it.d, tech: techFromTag(it.tag) }));
+  const isTech = (x: string) => /^(Python|React|JavaScript|SQL|Power BI|Excel|Figma|Flutter|Firebase|Supabase|Java)$/.test(x);
+  return t.work.items.map((it, i) => {
+    const tags = it.tag.split('·').map((x) => x.trim());
+    return { n: String(i + 1).padStart(2, '0'), name: it.name, category: it.tag, concept: it.d, domain: tags.filter((x) => !isTech(x)), tech: tags.filter(isTech) };
+  });
 }
 
 export function Work() {
@@ -540,24 +534,43 @@ export function Work() {
   useStageTimeline(ref, (tl, q) => {
     tl.fromTo(q('.ix-spark'), { left: '100%' }, { left: '0%', duration: 1, ease: 'none' }, 0);
   }, [lang, runLen], { start: 'top 80%', end: 'top 10%' });
-  // the line follows the reader; the project crossing the middle of the screen becomes active
-  useLayoutEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo('.pt-fill', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 55%', end: 'bottom 55%', scrub: 0.4 } });
-      gsap.utils.toArray<HTMLElement>('.pt-item', el).forEach((it, i) => {
-        ScrollTrigger.create({ trigger: it, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => self.isActive && setSel(i) });
-      });
-    }, el);
-    return () => ctx.revert();
-  }, [lang]);
+  // one clock for the whole timeline: u = which project is crossing the middle of the screen
+  const forms = useRef<FormsApi>(null);
+  useStageTimeline(
+    listRef,
+    (tl, q) => {
+      const items = q('.wkx-item') as HTMLElement[];
+      const fill = q('.wkx-line span')[0] as HTMLElement | undefined;
+      const n = items.length;
+      const s = { p: 0 };
+      const ramp = (a: number, b: number, v: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+      const render = () => {
+        // on phones the form lives above the text, so the text bows out before it would cross it
+        const [leave, gone] = window.innerWidth < 900 ? [0.62, 0.84] : [0.9, 1.06];
+        const u = s.p * n;
+        // the formations arrive with the first project and leave after the last one has been read
+        forms.current?.set(u, ramp(0, 0.16, u) * (1 - ramp(n - 0.16, n, u)));
+        if (fill) fill.style.transform = `scaleY(${s.p.toFixed(4)})`;
+        items.forEach((it, i) => {
+          const l = u - i;
+          it.style.setProperty('--in', (prefersReduced() ? 1 : ramp(0.04, 0.26, l) * (i === n - 1 ? 1 : 1 - ramp(leave, gone, l))).toFixed(3));
+          it.style.setProperty('--tech', (prefersReduced() ? 1 : ramp(0.24, 0.5, l)).toFixed(3));
+          it.classList.toggle('on', l >= 0 && (l < 1 || i === n - 1));
+        });
+        setSel(Math.min(n - 1, Math.floor(u)));
+      };
+      render();
+      tl.to(s, { p: 1, duration: 1, ease: 'none', onUpdate: render }, 0);
+    },
+    [lang],
+    { start: 'top 62%', end: 'bottom 52%', scrub: 0.8 },
+  );
   const pick = (i: number) => {
-    setSel(i);
-    const it = listRef.current?.querySelectorAll('.pt-item')[i] as HTMLElement | undefined;
-    if (it) window.scrollTo({ top: it.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.45, behavior: prefersReduced() ? 'auto' : 'smooth' });
+    const it = listRef.current?.querySelectorAll('.wkx-item')[i] as HTMLElement | undefined;
+    if (!it) return;
+    const r = it.getBoundingClientRect();
+    window.scrollTo({ top: r.top + window.scrollY + r.height / 2 - window.innerHeight * 0.5, behavior: prefersReduced() ? 'auto' : 'smooth' });
   };
-  const p = projects[sel];
   const kas = w.kashida;
   return (
     <Chapter id="work" label={w.kicker} sectionRef={ref}>
@@ -592,33 +605,50 @@ export function Work() {
           {w.title}
         </p>
 
-        <div className="pt-grid">
-          <ol className="pt-list" ref={listRef} aria-label={w.timelineTitle}>
-            <span className="pt-line" aria-hidden="true">
-              <span className="pt-fill" />
-            </span>
-            {projects.map((pr, i) => (
-              <li key={pr.n} className={`pt-item ${sel === i ? 'on' : ''}`}>
-                <button className="pt-row" onClick={() => pick(i)} aria-expanded={sel === i} aria-controls="pt-panel">
-                  <span className="pt-marker" aria-hidden="true">{pr.n}</span>
-                  <span className="pt-head">
-                    <span className="pt-name" dir="auto">
-                      {pr.name}
-                    </span>
-                    <span className="pt-cat">{pr.category}</span>
-                  </span>
-                </button>
-                {/* phones: the details live inside the timeline */}
-                <div className="pt-inline">{sel === i && <ProjectDetail p={pr} total={projects.length} labels={L} onExplore={() => setCaseI(i)} exploreLabel={t.cases.explore} />}</div>
-              </li>
-            ))}
-          </ol>
-          <div className="pt-aside">
-            <div className="pt-panel" id="pt-panel" role="region" aria-live="polite" key={p.n}>
-              <ProjectDetail p={p} total={projects.length} labels={L} onExplore={() => setCaseI(sel)} exploreLabel={t.cases.explore} />
-            </div>
-          </div>
+      </div>
+      <div className="wkx">
+        <div className="wkx-bg" aria-hidden="true">
+          <WorkForms api={forms} rtl={lang === 'ar'} />
         </div>
+        <ol className="wrap wkx-list" ref={listRef} aria-label={w.timelineTitle}>
+          <span className="wkx-line" aria-hidden="true">
+            <span />
+          </span>
+          {projects.map((pr, i) => (
+            <li key={pr.n} className="wkx-item">
+              <span className="wkx-marker" aria-hidden="true">
+                {pr.n}
+              </span>
+              <div className="wkx-body">
+                <h3 className="wkx-name" dir="auto">
+                  {pr.name}
+                </h3>
+                <p className="wkx-d">{pr.concept}</p>
+                <dl className="wkx-tags">
+                  {([[L.domain, pr.domain], [L.tech, pr.tech]] as [string, string[]][])
+                    .filter(([, xs]) => xs.length)
+                    .map(([label, xs], g) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>
+                          {xs.map((x, j) => (
+                            <span key={x} style={{ ['--i' as string]: g * 2 + j }}>
+                              {x}
+                            </span>
+                          ))}
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
+                <button type="button" className="cta wkx-cta" onClick={() => setCaseI(i)} aria-haspopup="dialog" aria-label={`${t.cases.explore} — ${pr.name}`}>
+                  {t.cases.explore}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="wrap">
         <p className="spotlight pt-reflect" data-reveal>
           {w.reflection}
         </p>
@@ -687,59 +717,6 @@ function IndexDots({ runRef, n, sel, onPick, names, deps }: { runRef: RefObject<
           </button>
         );
       })}
-    </div>
-  );
-}
-
-function ProjectDetail({ p, total, labels, onExplore, exploreLabel }: { p: TimelineProject; total: number; labels: Record<string, string>; onExplore?: () => void; exploreLabel?: string }) {
-  return (
-    <div className="pd">
-      <p className="pd-count">
-        {p.n} <span>{labels.of}</span> {String(total).padStart(2, '0')}
-      </p>
-      <h3 className="pd-name" dir="auto">
-        {p.name} {p.latin && <span className="proj-latin">{p.latin}</span>}
-      </h3>
-      <p className="pd-cat">{p.category}</p>
-      {p.visual && (
-        <figure className={`pd-visual pd-${p.visual.kind}`}>
-          <img src={p.visual.src} alt="" loading="lazy" />
-        </figure>
-      )}
-      <dl className="pd-rows">
-        <div>
-          <dt>{labels.concept}</dt>
-          <dd>{p.concept}</dd>
-        </div>
-        <div>
-          <dt>{labels.domain}</dt>
-          <dd>{p.category}</dd>
-        </div>
-        {p.contribution && (
-          <div>
-            <dt>{labels.contribution}</dt>
-            <dd>{p.contribution}</dd>
-          </div>
-        )}
-        {p.features && (
-          <div>
-            <dt>{labels.features}</dt>
-            <dd>
-              <ul>
-                {p.features.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        )}
-      </dl>
-      <TechLine items={p.tech} label={labels.tech} />
-      {onExplore && (
-        <button type="button" className="cta pd-cta" onClick={onExplore} aria-haspopup="dialog">
-          {exploreLabel}
-        </button>
-      )}
     </div>
   );
 }
@@ -1310,7 +1287,10 @@ export function Finale() {
       const reduced = prefersReduced();
       const s = { f: reduced ? 1 : 0 };
       place(s.f);
-      if (reduced) return;
+      if (reduced) {
+        tl.set(q('.fn-trail'), { opacity: 0.2 });
+        return;
+      }
       // travel (long, scroll-paced) → slow arrival → spotlight → details
       tl.fromTo(orb, { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0)
         .to(s, { f: 0.86, duration: 0.4, ease: 'sine.inOut', onUpdate: () => place(s.f) }, 0.02)
@@ -1378,8 +1358,8 @@ export function Finale() {
         <defs>
           <radialGradient id="fn-orb">
             <stop offset="0" stopColor="#fff4e2" stopOpacity="1" />
-            <stop offset="0.25" stopColor="#e9cfa8" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#e9cfa8" stopOpacity="0" />
+            <stop offset="0.25" stopColor="#d7bb98" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#d7bb98" stopOpacity="0" />
           </radialGradient>
         </defs>
         <path className="fn-trail" pathLength={1} />
@@ -1465,9 +1445,4 @@ export function Finale() {
 export function IntroProcess() {
   const { t } = useLang();
   return <ChapterIntro kind="process" index={t.process.index} title={t.process.kicker} />;
-}
-
-export function IntroSada() {
-  const { t } = useLang();
-  return <ChapterIntro kind="sada" index={t.sada.index} title={t.nav.chapters[3]} sub={t.sada.category} />;
 }

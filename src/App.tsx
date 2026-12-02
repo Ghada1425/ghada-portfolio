@@ -3,7 +3,7 @@ import { useLang } from './i18n';
 import Header from './components/Header';
 import { useScrollSystem } from './hooks/scroll';
 import {
-  Opening, About, IntroProcess, Process, IntroSada, Projects, Work, Experience as Albilad, Rawad, Numbers, Education, Skills, Principles, Finale,
+  Opening, About, IntroProcess, Process, Projects, Work, Experience as Albilad, Rawad, Numbers, Education, Skills, Principles, Finale,
 } from './sections/Chapters';
 
 const World = lazy(() => import('./world/Experience'));
@@ -37,7 +37,6 @@ export default function App() {
         <About />
         <IntroProcess />
         <Process />
-        <IntroSada />
         <Projects />
         <Work />
         <Albilad />

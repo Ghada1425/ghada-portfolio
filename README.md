@@ -11,7 +11,7 @@ scroll-controlled animation.
 ## Tech stack
 
 - React 19 + TypeScript + Vite 6
-- three.js + @react-three/fiber (atmosphere, hanging lamp)
+- three.js + @react-three/fiber (atmosphere, hanging lamp, the SADA phones and the GROW laptop)
 - GSAP + ScrollTrigger (native scroll, no hijacking — every scene reverses cleanly)
 - Canvas 2D and SVG for the hero network, chapter constellation, diagrams and award sculptures
 
@@ -49,6 +49,8 @@ src/
   components/         hero network, constellation, case studies, trophies, diagrams…
   world/              the fixed WebGL scene (camera, atmosphere, lamp)
   hooks/scroll.ts     ScrollTrigger plumbing shared by every scene
+  components/devices/ 3D device showcases with the real SADA and GROW screens
+  mocha.css           the dark colour system (loaded last)
 public/               brand assets and project imagery
 ```
 

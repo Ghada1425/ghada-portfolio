@@ -23,12 +23,15 @@ export function sampleCamera(t: number, pos: THREE.Vector3, look: THREE.Vector3)
 
 /** Atmosphere script. Dark warm mocha at both ends; light, airy interiors. */
 export const SKY: { t: number; c: string }[] = [
-  { t: 0, c: '#16110f' }, // one continuous rich dark brown — the navigation colour
-  { t: 3.1, c: '#17120f' }, // SADA / GROW — the faintest warmth
-  { t: 4.9, c: '#17120f' },
-  { t: 5.1, c: '#16110f' },
-  { t: 11.98, c: '#16110f' },
-  { t: 13, c: '#100c0b' }, // the lamp goes out
+  { t: 0, c: '#241c18' }, // rich espresso, the one colour that holds the whole site together
+  { t: 2.75, c: '#241c18' },
+  { t: 3.05, c: '#1e1815' }, // SADA and GROW: one step deeper, so their screens can be lit softly
+  { t: 4.85, c: '#1e1815' },
+  { t: 5.1, c: '#241c18' },
+  { t: 11.9, c: '#241c18' },
+  { t: 12.3, c: '#1e1815' },
+  { t: 12.72, c: '#15100d' },
+  { t: 13, c: '#0d0a08' }, // the lamp goes out
 ];
 
 const skyCols = SKY.map((s) => new THREE.Color(s.c));
