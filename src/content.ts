@@ -115,9 +115,9 @@ const ar = {
     cta: 'استكشف مشروع سَدى ←',
     screensTitle: 'من داخل التطبيق',
     screens: [
+      { title: 'إنشاء حساب', text: 'التسجيل بالبريد الإلكتروني أو حساب Google.', alt: 'شاشة سَدى: إنشاء حساب جديد' },
       { title: 'الصفحة الرئيسية', text: 'مؤشرات الازدحام والمياه والصيانة.', alt: 'شاشة سَدى الرئيسية: مؤشرات حديقة النخيل وزر Live View' },
       { title: 'الواقع المعزز', text: 'تجربة AR Live View داخل الحديقة.', alt: 'شاشة سَدى: تقنية الواقع المعزز Live View' },
-      { title: 'إنشاء حساب', text: 'التسجيل بالبريد الإلكتروني أو حساب Google.', alt: 'شاشة سَدى: إنشاء حساب جديد' },
     ],
     ui: { crowd: 'الازدحام', water: 'المياه', care: 'الصيانة', assistant: 'سليل', ar: 'AR Live View' },
     team: 'مشروع تخرّج جماعي',
@@ -434,9 +434,9 @@ const en: Copy = {
     cta: 'Explore SADA →',
     screensTitle: 'Inside the app',
     screens: [
+      { title: 'Create account', text: 'Sign up with email or a Google account.', alt: 'SADA screen: creating an account' },
       { title: 'Home', text: 'Park crowding, water and maintenance indicators.', alt: 'SADA home screen: indicators for a park and the Live View button' },
       { title: 'AR Live View', text: 'Augmented reality, inside the park itself.', alt: 'SADA screen: AR Live View' },
-      { title: 'Create account', text: 'Sign up with email or a Google account.', alt: 'SADA screen: creating an account' },
     ],
     ui: { crowd: 'Crowding', water: 'Water', care: 'Maintenance', assistant: 'Saleel', ar: 'AR Live View' },
     team: 'Team graduation project',

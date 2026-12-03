@@ -111,6 +111,6 @@ export function AiPioneersLogo({ trigger, label, deps, range = ['top top', 'bott
 export const GROW_URL = 'https://grow-production-c56c29cc.up.railway.app/';
 
 export const PROJECT_SCREENS = {
-  sada: ['home', 'live', 'signup'].map((n) => asset(`/projects/sada/${n}.webp`)),
+  sada: ['signup', 'home', 'live'].map((n) => asset(`/projects/sada/${n}.webp`)),
   grow: ['landing', 'paths', 'archetypes', 'folio'].map((n) => asset(`/projects/grow/${n}.webp`)),
 };
