@@ -18,6 +18,36 @@ function webgl() {
 }
 
 /**
+ * Fetch the scene code and the real screens in the background while the opening is being read, so the device is
+ * already there when its section arrives, also on a slow connection. One at a time, and the first screen of each
+ * project before all the others.
+ */
+const queue: { url: string; order: number }[] = [];
+const asked = new Set<string>();
+let busy = false;
+function next() {
+  const job = queue.sort((a, b) => a.order - b.order).shift();
+  busy = !!job;
+  if (!job) return;
+  const img = new Image();
+  img.crossOrigin = 'anonymous'; // the same request three.js will make, so it is answered from the cache
+  img.onload = img.onerror = next;
+  img.src = job.url;
+}
+function warmUp(urls: string[]) {
+  const id = window.setTimeout(() => {
+    import('./rig').catch(() => {});
+    urls.forEach((url, i) => {
+      if (asked.has(url)) return;
+      asked.add(url);
+      queue.push({ url, order: i ? 10 + queue.length : 0 });
+    });
+    if (!busy) next();
+  }, 900);
+  return () => window.clearTimeout(id);
+}
+
+/**
  * A pinned showcase that opens a featured project with its real product: the device comes out of the shade as
  * the section arrives, the story stands beside it.
  * Scroll turns the device from one real screen to the next; each screen names itself in the list.
@@ -34,7 +64,10 @@ export default function DeviceShowcase({ kind, steps, head, cta }: { kind: 'sada
   const [gl] = useState(webgl);
   const n = steps.length;
 
-  // three.js and the screens load only when the showcase is near
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => warmUp(steps.map((s) => s.src)), [kind]);
+
+  // the scene itself is built only when the showcase is near
   useEffect(() => {
     const el = ref.current, c = canvas.current;
     if (!el || !c || !gl) return;

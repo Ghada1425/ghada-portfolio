@@ -455,9 +455,9 @@ export function createRig(canvas: HTMLCanvasElement, opts: RigOptions): Rig {
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
 
   let p = 0, enter = 0, rtl = opts.rtl, vis = false, raf = 0, dead = false, W = 0, H = 0;
-  let pending = opts.screens.length;
-  const tex = opts.screens.map((u) => loadTex(u, gl, () => {
-    if (--pending === 0) opts.onReady?.();
+  // the first screen is enough to show the device; the others are in place long before their turn
+  const tex = opts.screens.map((u, i) => loadTex(u, gl, () => {
+    if (i === 0) opts.onReady?.();
     paint();
   }));
   const model = opts.kind === 'sada' ? buildSada(tex) : buildGrow(tex);
