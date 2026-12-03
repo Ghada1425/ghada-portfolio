@@ -274,6 +274,24 @@ html[dir='rtl'] .dvx-fill {
   min-height: 40px;
 }
 
+.dvx-cta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 30px;
+}
+
+/* the outside link sits quieter than the case study beside it */
+.cta-visit {
+  color: var(--champagne);
+  border-color: var(--muted);
+  text-decoration: none;
+}
+
+.cv-sec-b .cta-visit {
+  margin-top: 0;
+  min-height: 40px;
+}
+
 /* the story under the showcase: a compact editorial spread */
 .pjx {
   display: grid;

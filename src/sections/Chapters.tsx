@@ -5,7 +5,7 @@ import { useReveals, useStageTimeline, prefersReduced, ScrollTrigger } from '../
 import TechLine from '../components/TechLine';
 import { world } from '../world/store';
 import { Words, Kicker, WaveSentence, Wordmark, Signature, CaseStudy } from '../components/ui';
-import { PROJECT_SCREENS } from '../components/brand';
+import { GROW_URL, PROJECT_SCREENS } from '../components/brand';
 import ChapterIntro from '../components/ChapterIntro';
 import { AlbiladNetwork, AipNetwork, buildNetwork } from '../components/networks';
 import DeviceShowcase from '../components/devices/DeviceShowcase';
@@ -241,6 +241,11 @@ export function Projects() {
     [lang],
     { start: 'top 80%', end: 'center 50%' },
   );
+  const visitGrow = (
+    <a className="cta cta-visit" href={GROW_URL} target="_blank" rel="noopener noreferrer" aria-label={g.visitLabel}>
+      {g.visit}
+    </a>
+  );
   const shots = (kind: 'sada' | 'grow', screens: { title: string; alt: string }[]) => (
     <ul className={`cv-shots cv-shots-${kind}`}>
       {screens.map((x, i) => (
@@ -334,9 +339,12 @@ export function Projects() {
             </header>
           }
           cta={
-            <button className="cta" onClick={() => setOpen('grow')} aria-haspopup="dialog">
-              {g.cta}
-            </button>
+            <>
+              <button className="cta" onClick={() => setOpen('grow')} aria-haspopup="dialog">
+                {g.cta}
+              </button>
+              {visitGrow}
+            </>
           }
         />
         <div className="wrap pjx">
@@ -473,7 +481,7 @@ export function Projects() {
                   </div>
                 ),
               },
-              { key: 'links', label: cs.links, body: <p className="cv-note">{cs.noLinks}</p> },
+              { key: 'links', label: cs.links, body: visitGrow },
             ],
           }}
         />

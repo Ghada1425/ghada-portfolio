@@ -147,6 +147,8 @@ const ar = {
     status: 'قيد التطوير والتحسين.',
     reflection: 'في GROW، لم تكن النباتات مجرد هوية بصرية؛ كانت لغة تعبّر عن الاختلاف والنمو والإمكانات.',
     cta: 'استكشف منصة نمو ←',
+    visit: 'زيارة الموقع ↖︎',
+    visitLabel: 'زيارة الموقع، GROW (يفتح في نافذة جديدة)',
     screensTitle: 'من داخل المنصة',
     screens: [
       { title: 'الصفحة الرئيسية', text: 'لكل إنسان طريقته في الازدهار.', alt: 'الصفحة الرئيسية لمنصة GROW' },
@@ -464,6 +466,8 @@ const en: Copy = {
     status: 'In development and refinement.',
     reflection: 'In GROW, plants are more than a visual motif. They are a language for individuality, growth, and possibility.',
     cta: 'Explore GROW →',
+    visit: 'Visit the website ↗︎',
+    visitLabel: 'Visit the website, GROW (opens in a new tab)',
     screensTitle: 'Inside the platform',
     screens: [
       { title: 'Landing page', text: 'Everyone has their own way of flourishing.', alt: 'GROW landing page' },
