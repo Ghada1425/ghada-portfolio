@@ -40,24 +40,21 @@ export function Opening() {
     const proxy = { p: 0 };
     // explicit start values: the intro fade-ins may still be at 0 when this timeline is built
     tl.fromTo(q('.op-cue'), { opacity: 1 }, { opacity: 0, duration: 0.03 }, 0)
-      // the same nodes become data, then a neural architecture, then a working system — each one rests before the next
+      // scroll is learning: the one network grows, connects and settles into ordered layers
       .fromTo(mind, { p: 0 }, { p: 1, duration: 0.86, ease: 'none' }, 0)
       // the sentence beneath the signature travels along its curve — scroll is the only engine
-      .to(proxy, { p: 1, duration: 0.5, onUpdate: () => wave.current?.(proxy.p) }, 0.02)
-      .fromTo(q('.op-wave'), { opacity: 1 }, { opacity: 0, duration: 0.05, immediateRender: false }, 0.49)
-      // the finished system and the name leave together, into a low warmth
+      .to(proxy, { p: 1, duration: 0.6, onUpdate: () => wave.current?.(proxy.p) }, 0.02)
+      .fromTo(q('.op-wave'), { opacity: 1 }, { opacity: 0, duration: 0.05, immediateRender: false }, 0.59)
+      // the finished network and the name leave together
       .fromTo(q('.mind'), { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 0.87)
-      .fromTo(q('.op-id'), { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -18, filter: 'blur(4px)', duration: 0.1, immediateRender: false }, 0.88)
-      .fromTo(q('.dawn-horizon'), { autoAlpha: 0, yPercent: 30 }, { autoAlpha: 1, yPercent: 0, duration: 0.07, ease: 'sine.out' }, 0.84)
-      .to(q('.dawn-horizon'), { autoAlpha: 0, duration: 0.07 }, 0.93);
+      .fromTo(q('.op-id'), { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -18, filter: 'blur(4px)', duration: 0.1, immediateRender: false }, 0.88);
   }, [lang]);
   return (
     <Chapter id="opening" label={t.nav.chapters[0]} sectionRef={ref}>
       <div className="stage op-stage">
         <div className="dawn" aria-hidden="true">
-          <MindField drive={mind} />
+          <MindField drive={mind} rtl={lang === 'ar'} />
           <span className="dawn-shadow" />
-          <span className="dawn-horizon" />
         </div>
         <div className="op-center">
           <div className="op-id">

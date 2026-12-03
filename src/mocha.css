@@ -45,7 +45,7 @@ body {
 
 /* light pools sit deeper than the page, never lighter than it */
 .dawn-shadow {
-  background: radial-gradient(120% 95% at 50% 42%, transparent 40%, rgba(14, 10, 8, 0.55) 100%);
+  background: radial-gradient(120% 95% at 50% 42%, transparent 40%, rgba(14, 10, 8, 0.26) 100%);
 }
 
 .op-id::before {
@@ -54,10 +54,6 @@ body {
 
 .dawn-haze {
   background: radial-gradient(90% 70% at 50% 100%, rgba(215, 187, 152, 0.34), rgba(215, 187, 152, 0.14) 45%, transparent 80%);
-}
-
-.dawn-horizon {
-  background: radial-gradient(70% 38% at 50% 108%, rgba(215, 187, 152, 0.4), rgba(215, 187, 152, 0.08) 55%, transparent 75%);
 }
 
 /* organisation colours stay as small accents, lifted only where they carry text */
@@ -849,16 +845,16 @@ html[dir='rtl'] .wkx-name {
   filter: none;
 }
 
-/* the opening holds four forms, each with its own moment */
+/* the opening: one network, learning at a calm pace */
 .ch-opening {
-  height: 520vh;
-  height: 520svh;
+  height: 400vh;
+  height: 400svh;
 }
 
 @media (max-width: 899px) {
   .ch-opening {
-    height: 470vh;
-    height: 470svh;
+    height: 360vh;
+    height: 360svh;
   }
 }
 

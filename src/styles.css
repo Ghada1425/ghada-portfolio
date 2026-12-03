@@ -2377,12 +2377,6 @@ html[dir='rtl'] .case {
 }
 
 /* first warmth gathering low at the horizon */
-.dawn-horizon {
-  background:
-    radial-gradient(70% 38% at 50% 108%, rgba(215, 187, 152, 0.55), rgba(215, 187, 152, 0.12) 55%, transparent 75%),
-    linear-gradient(to top, rgba(140, 110, 92, 0.35), transparent 45%);
-}
-
 /* the light rising and diffusing through the room */
 .dawn-haze {
   transform-origin: 50% 100%;
