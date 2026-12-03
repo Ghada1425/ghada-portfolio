@@ -79,6 +79,113 @@ body {
 }
 
 /* ============================================================
+   From idea to reality — one drawing, a layer for every step
+   ============================================================ */
+.pr-art {
+  --px: 1;
+  height: min(60vh, 560px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4.5%, #000 95.5%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4.5%, #000 95.5%, transparent);
+}
+
+.pa {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pa-s {
+  opacity: 0;
+}
+
+.pa-s1,
+.pr-step:first-child {
+  opacity: 1;
+}
+
+/* widths are a share of the view, so a line keeps its weight while the view moves */
+.pa-d {
+  fill: none;
+  stroke: #dccab7;
+  stroke-width: calc(var(--vw) * 0.0031px * var(--px));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1.02;
+}
+
+.pa-panel {
+  fill: rgba(240, 228, 215, 0.032);
+}
+
+.pa-soft {
+  stroke: #b1957f;
+}
+
+.pa-gold,
+.pa-tick,
+.pa-grow,
+.pa-answer {
+  stroke: var(--champagne);
+}
+
+.pa-grow,
+.pa-answer {
+  stroke-width: calc(var(--vw) * 0.0044px * var(--px));
+}
+
+.pa-loop {
+  stroke: var(--champagne);
+  stroke-opacity: 0.7;
+}
+
+.pa-q {
+  font-family: var(--f-latin);
+  font-size: 46px;
+  fill: var(--champagne);
+}
+
+.pa-fill {
+  opacity: 0;
+}
+
+.pa-f1 {
+  fill: rgba(215, 187, 152, 0.3);
+}
+
+.pa-f2 {
+  fill: rgba(215, 187, 152, 0.78);
+}
+
+.pa-f3 {
+  fill: rgba(215, 187, 152, 0.17);
+}
+
+.pa-leaf {
+  fill: var(--olive);
+}
+
+.pa-code {
+  font-family: var(--f-sans);
+  font-size: 18px;
+  font-weight: 600;
+  fill: var(--champagne);
+}
+
+.pa-bar {
+  fill: rgba(215, 187, 152, 0.26);
+}
+
+.pa-badge {
+  fill: var(--champagne);
+}
+
+.pa-check {
+  stroke: var(--night);
+  stroke-width: calc(var(--vw) * 0.0036px * var(--px));
+}
+
+/* ============================================================
    Featured projects — a pinned device, its screens, its story
    ============================================================ */
 .featured {
@@ -87,8 +194,8 @@ body {
 
 .dvx {
   position: relative;
-  height: calc(100vh + var(--n) * 66vh);
-  height: calc(100svh + var(--n) * 66svh);
+  height: calc(100vh + var(--n) * 72vh);
+  height: calc(100svh + var(--n) * 72svh);
 }
 
 .dvx-sticky {
@@ -104,8 +211,7 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(34% 46% at 70% 46%, rgba(215, 187, 152, 0.11), transparent 75%),
-    radial-gradient(62% 80% at 71% 54%, rgba(14, 10, 8, 0.72), rgba(14, 10, 8, 0.3) 58%, transparent 82%);
+    radial-gradient(74% 96% at 72% 52%, rgba(16, 12, 10, 0.5), rgba(16, 12, 10, 0.2) 60%, transparent 92%);
 }
 
 html[dir='rtl'] .dvx-pool {
@@ -577,6 +683,11 @@ html[dir='rtl'] .wkx-name {
    Phones and small tablets
    ============================================================ */
 @media (max-width: 899px) {
+  .pr-art {
+    --px: 1.5;
+    height: auto;
+  }
+
   .dvx {
     height: calc(100vh + var(--n) * 58vh);
     height: calc(100svh + var(--n) * 58svh);
@@ -607,12 +718,12 @@ html[dir='rtl'] .wkx-name {
   }
 
   .dvx-pool {
-    background: radial-gradient(90% 46% at 50% 52%, rgba(14, 10, 8, 0.7), rgba(14, 10, 8, 0.28) 60%, transparent 88%);
+    background: radial-gradient(120% 60% at 50% 50%, rgba(16, 12, 10, 0.46), rgba(16, 12, 10, 0.18) 60%, transparent 92%);
   }
 
   .dvx-canvas {
-    inset: 208px 0 178px;
-    height: calc(100% - 386px);
+    inset: 200px 0 156px;
+    height: calc(100% - 356px);
   }
 
   /* one caption at a time, under the device */
@@ -730,7 +841,7 @@ html[dir='rtl'] .wkx-name {
 .grain {
   background-image: url('/grain.png');
   mix-blend-mode: normal;
-  opacity: 0.032;
+  opacity: 0.02;
   will-change: transform;
 }
 
@@ -772,4 +883,18 @@ html[dir='rtl'] .wkx-name {
     -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
     mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
   }
+}
+
+/* ============================================================
+   Quieter light: a breath of depth behind a subject, never a halo
+   ============================================================ */
+.ci-halo,
+.ci-finale .ci-halo {
+  width: min(92vw, 860px);
+  background: radial-gradient(closest-side, rgba(215, 187, 152, 0.085), rgba(215, 187, 152, 0.03) 50%, transparent);
+}
+
+.ci-glow,
+.ci-light {
+  filter: drop-shadow(0 0 4px rgba(215, 187, 152, 0.4));
 }

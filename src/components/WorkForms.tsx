@@ -147,17 +147,17 @@ export default function WorkForms({ api, rtl }: { api: Ref<FormsApi>; rtl: boole
     const n = s.F.length - 1;
     const mobile = window.innerWidth < 900;
     // the change from form i−1 to form i happens around u = i, half before and half after
-    const i = Math.min(n - 1, Math.max(0, Math.floor(s.u + 0.3)));
-    const k = smooth(i - 0.3, i + 0.16, s.u);
+    const i = Math.min(n - 1, Math.max(0, Math.floor(s.u + 0.34)));
+    const k = smooth(i - 0.34, i + 0.2, s.u);
     const a = VIEW[Math.max(0, i - 1)], b = VIEW[i];
     const m = (x: number) => a[x] + (b[x] - a[x]) * k;
     const local = s.u - i;
-    const yaw = (m(0) + local * 0.5 + Math.sin(s.idle) * 0.07) * (rtl ? -1 : 1);
+    const yaw = (m(0) + local * 0.36 + Math.sin(s.idle) * 0.04) * (rtl ? -1 : 1);
     const scale = Math.min(s.R.w * (mobile ? 0.34 : 0.212), s.R.h * (mobile ? (s.R.h < 720 ? 0.19 : 0.25) : 0.42)) * m(2);
     s.R.draw(s.F[i], s.F[i + 1], k, {
       yaw, pitch: m(1), scale,
       cx: s.R.w * (mobile ? 0.5 : rtl ? 0.3 : 0.7), cy: s.R.h * (mobile ? (s.R.h < 720 ? 0.265 : 0.33) : 0.52),
-      alpha: s.presence * (mobile ? 0.9 : 1.1),
+      alpha: s.presence * (mobile ? 0.8 : 0.92),
     });
     // the clean geometry belongs to a finished form: the old one lets go first, the new one arrives last
     if (i > 0) s.R.solid(s.solids[i - 1], 1 - smooth(0, 0.16, k));
@@ -177,7 +177,7 @@ export default function WorkForms({ api, rtl }: { api: Ref<FormsApi>; rtl: boole
     if (!c) return;
     const s = st.current;
     const mobile = window.innerWidth < 900;
-    const n = mobile ? 1700 : 3400;
+    const n = mobile ? 1000 : 1900;
     const cancel = whenNear(c, () => {
       s.R = new PointRenderer(c, n, 13);
       const made = forms(n);

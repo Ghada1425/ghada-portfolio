@@ -3,6 +3,9 @@ import { useStageTimeline, prefersReduced } from '../../hooks/scroll';
 import { useLang } from '../../i18n';
 import type { Rig } from './rig';
 
+/** the middle of the turn between two screens, as a share of one step (see HOLD in rig.ts) */
+const TURN = 0.79;
+
 export type Step = { title: string; text: string; alt: string; src: string };
 
 function webgl() {
@@ -75,14 +78,14 @@ export default function DeviceShowcase({ kind, steps, head, cta }: { kind: 'sada
         const u = Math.min(0.9999, Math.max(0, s.p)) * n;
         const i = Math.floor(u);
         // the caption changes in the middle of the turn, together with the screen
-        setStep(Math.min(n - 1, i + (u - i > 0.84 ? 1 : 0)));
+        setStep(Math.min(n - 1, i + (u - i > TURN ? 1 : 0)));
         fills.forEach((f, j) => (f.style.transform = `scaleX(${j < i ? 1 : j === i ? (u - i).toFixed(3) : 0})`));
       };
       render();
       tl.to(s, { p: 1, duration: 1, ease: 'none', onUpdate: render }, 0);
     },
     [lang],
-    { start: 'top top', end: 'bottom bottom', scrub: 0.9 },
+    { start: 'top top', end: 'bottom bottom', scrub: 1.3 },
   );
 
   // the arrival: device and title emerge together before the stage settles
@@ -101,7 +104,7 @@ export default function DeviceShowcase({ kind, steps, head, cta }: { kind: 'sada
         .fromTo(q('.dvx-head > *, .dvx-steps, .dvx-cta'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: 'power2.out' }, 0.4);
     },
     [lang],
-    { start: 'top 92%', end: 'top top', scrub: 0.9 },
+    { start: 'top 92%', end: 'top top', scrub: 1.2 },
   );
 
   const jump = (i: number) => {

@@ -132,11 +132,11 @@ export default function FlowIntro({ stars, rtl }: { stars: Star[]; rtl: boolean 
             <defs>
               <radialGradient id="cn-glow">
                 <stop offset="0" stopColor="#fff4e2" stopOpacity="1" />
-                <stop offset="0.25" stopColor="#d7bb98" stopOpacity="0.5" />
+                <stop offset="0.25" stopColor="#d7bb98" stopOpacity="0.26" />
                 <stop offset="1" stopColor="#d7bb98" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="cn-bg">
-                <stop offset="0" stopColor="#d7bb98" stopOpacity="0.07" />
+                <stop offset="0" stopColor="#d7bb98" stopOpacity="0.045" />
                 <stop offset="1" stopColor="#d7bb98" stopOpacity="0" />
               </radialGradient>
             </defs>
@@ -151,7 +151,7 @@ export default function FlowIntro({ stars, rtl }: { stars: Star[]; rtl: boolean 
               return <circle key={k} className={`cn-node ${k === 'about' ? 'cn-node-about' : ''}`} cx={x} cy={y} r={k === 'about' ? 5 : 3.6} />;
             })}
             <g className="cn-orb" ref={orb}>
-              <circle r={tall ? 30 : 40} fill="url(#cn-glow)" />
+              <circle r={tall ? 24 : 30} fill="url(#cn-glow)" />
               <circle r="4.5" fill="#fff6e8" />
             </g>
           </svg>

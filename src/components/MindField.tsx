@@ -46,7 +46,7 @@ function stageAt(p: number) {
 /* ------------------------------------------------------------------ */
 function build(mobile: boolean) {
   const r = rng(53);
-  const N = mobile ? 96 : 168;
+  const N = mobile ? 84 : 124;
   const empty = (): Form => ({ pos: [], links: [], faces: [], flows: [], wob: [] });
   const add = (f: Form, p: V3, w?: number[]) => {
     f.pos.push(p);
@@ -74,26 +74,26 @@ function build(mobile: boolean) {
       for (const q of free.pos) d = Math.min(d, Math.hypot(c[0] - q[0], c[1] - q[1], (c[2] - q[2]) * 0.8));
       if (d > bd) { bd = d; best = c; }
     }
-    if (bd > 0) add(free, best, [0.15 + r() * 0.12, 0.12 + r() * 0.12, 0.16, r() * 6.28, 0.12 + r() * 0.16]);
+    if (bd > 0) add(free, best, [0.14 + r() * 0.1, 0.11 + r() * 0.1, 0.14, r() * 6.28, 0.08 + r() * 0.1]);
   }
 
   // 1 — data visualisation: columns, an axis, a trend, and its scattered observations
   const data = empty();
   {
-    const bars = mobile ? 7 : 11, half = mobile ? 0.84 : 1.6, base = mobile ? -1.62 : -0.84;
+    const bars = mobile ? 6 : 8, half = mobile ? 0.84 : 1.6, base = mobile ? -1.62 : -0.84;
     const hgt = (u: number) => (mobile ? 0.24 + 0.98 * u ** 2.1 + 0.1 * Math.sin(u * 14) : 0.28 + 1.3 * u ** 2.7 + 0.1 * Math.sin(u * 17));
     for (let i = 0; i < bars; i++) {
       const u = i / (bars - 1), h = hgt(u);
       prism(data, [-half + u * half * 2, base + h / 2, 0], (half / bars) * 0.6, h / 2, 0.13, [0, 0.035 + 0.035 * u, 0, i * 1.3, 0.5]);
     }
-    const tn = mobile ? 16 : 26, trend: number[] = [];
+    const tn = mobile ? 14 : 20, trend: number[] = [];
     for (let i = 0; i < tn; i++) {
       const u = i / (tn - 1);
       trend.push(add(data, [-half * 1.04 + u * half * 2.08, base + hgt(u) + (mobile ? 0.2 : 0.2), 0.24], [0, 0.03, 0, u * 8, 0.5]));
       if (i) data.links.push([trend[i - 1], trend[i], 1.25]);
     }
     data.flows.push(trend);
-    const ax: number[] = [], bn = mobile ? 8 : 14, vn = mobile ? 4 : 8;
+    const ax: number[] = [], bn = mobile ? 6 : 10, vn = mobile ? 4 : 6;
     for (let i = 0; i < vn; i++) ax.push(add(data, [-half * 1.14, base + ((vn - i) / vn) * (mobile ? 1.3 : 1.45), 0.13]));
     for (let i = 0; i < bn; i++) ax.push(add(data, [-half * 1.14 + (i / (bn - 1)) * half * 2.28, base - 0.015, 0.13]));
     ax.forEach((a, i) => i && data.links.push([ax[i - 1], a, 0.7]));
@@ -106,8 +106,8 @@ function build(mobile: boolean) {
   // 2 — neural architecture: planes of neurons, each feeding the next
   const ai = empty();
   {
-    const shape = mobile ? [[5, 4], [6, 4], [7, 4], [6, 4]] : [[6, 4], [8, 4], [9, 4], [9, 4], [6, 4], [4, 4]];
-    const half = mobile ? 0.92 : 1.86, cy = mobile ? -1.02 : -0.04, dy = mobile ? 0.205 : 0.2, dz = mobile ? 0.17 : 0.2;
+    const shape = mobile ? [[5, 4], [5, 4], [6, 4], [4, 4]] : [[5, 3], [7, 3], [8, 3], [8, 3], [6, 3], [4, 3]];
+    const half = mobile ? 0.92 : 1.86, cy = mobile ? -1.02 : -0.04, dy = mobile ? 0.23 : 0.225, dz = mobile ? 0.17 : 0.25;
     const ids = shape.map(([rows, cols], l) => {
       const x = -half + (l / (shape.length - 1)) * half * 2 + (mobile ? 0 : 0.26);
       const plane: number[][] = [];
@@ -123,10 +123,21 @@ function build(mobile: boolean) {
       const A = ids[l], B = ids[l + 1];
       A.forEach((row, y) => row.forEach((a, z) => {
         const ty = (y / Math.max(1, A.length - 1)) * (B.length - 1);
-        [Math.floor(ty), Math.min(B.length - 1, Math.ceil(ty + 0.01)), Math.round(clamp(ty / (B.length - 1) + (z % 2 ? 0.3 : -0.3)) * (B.length - 1))].forEach((j, k) => ai.links.push([a, B[j][(z + (k === 2 ? 1 : 0)) % B[j].length], k === 2 ? 0.34 : 0.6]));
+        [Math.floor(ty), Math.min(B.length - 1, Math.ceil(ty + 0.01)), Math.round(clamp(ty / (B.length - 1) + (z % 2 ? 0.3 : -0.3)) * (B.length - 1))].forEach((j, k) => {
+          if (k === 1 && (y + z) % 2) return; // fewer threads, so the layers stay readable
+          if (k === 2 && z !== 1) return;
+          ai.links.push([a, B[j][(z + (k === 2 ? 1 : 0)) % B[j].length], k === 2 ? 0.34 : 0.58]);
+        });
       }));
     }
-    for (let i = 0; i < 12; i++) ai.flows.push(ids.map((pl) => pl[Math.floor(r() * pl.length)][Math.floor(r() * 4)]));
+    // a signal keeps roughly to its own height as it crosses the layers
+    for (let i = 0; i < 12; i++) {
+      let u = (i + 0.5) / 12;
+      ai.flows.push(ids.map((pl, l) => {
+        u = clamp(u + (r() - 0.5) * 0.16);
+        return pl[Math.round(u * (pl.length - 1))][(i + (l >> 1)) % shape[0][1]];
+      }));
+    }
   }
 
   // 3 — systems and workflows: modules joined by routed connections, with one decision in the middle
@@ -279,7 +290,7 @@ export default function MindField({ drive }: { drive: MindDrive }) {
 
       // free links: they exist only between neighbours, so they form and dissolve as nodes wander —
       // fully in the free state, and lightly while the nodes are travelling between two forms
-      const loose = (ia === 0 ? 1 - smooth(0.1, 0.5, k) : 0) + 0.4 * Math.sin(clamp(k) * Math.PI);
+      const loose = (ia === 0 ? 1 - smooth(0.1, 0.5, k) : 0) + 0.2 * Math.sin(clamp(k) * Math.PI);
       if (loose > 0.02) {
         const R = D.reach;
         for (let i = 0; i < D.N; i++) for (let j = i + 1; j < D.N; j++) {
@@ -320,7 +331,7 @@ export default function MindField({ drive }: { drive: MindDrive }) {
       g.lineWidth = 0.75;
       cool.forEach((l, i) => {
         if (!l.length) return;
-        g.globalAlpha = ((i + 0.8) / BUCKETS) * 0.56;
+        g.globalAlpha = ((i + 0.8) / BUCKETS) * 0.5;
         g.beginPath();
         for (let e = 0; e < l.length; e += 4) {
           g.moveTo(l[e], l[e + 1]);
@@ -334,8 +345,8 @@ export default function MindField({ drive }: { drive: MindDrive }) {
       if (seek > 0.05) {
         g.strokeStyle = '#d7bb98';
         g.lineWidth = 0.95;
-        for (let q = 0; q < (mobile ? 3 : 7); q++) {
-          const T = 4.2, ph = time / T + q * 0.37, n = Math.floor(ph), u = ph - n;
+        for (let q = 0; q < (mobile ? 2 : 4); q++) {
+          const T = 6.4, ph = time / T + q * 0.37, n = Math.floor(ph), u = ph - n;
           const a = (n * 47 + q * 61 + 13) % D.N;
           // the best partner just beyond everyday reach
           let b = -1, bd = 9;
@@ -376,7 +387,7 @@ export default function MindField({ drive }: { drive: MindDrive }) {
           g.fill();
         }
       };
-      const rate = [0, 0.16, 0.26, 0.3], many = [0, 1, mobile ? 4 : 7, mobile ? 3 : 5];
+      const rate = [0, 0.1, 0.16, 0.18], many = [0, 1, mobile ? 2 : 4, mobile ? 2 : 3];
       signals(A, outA * wired, many[ia], rate[ia]);
       signals(C, smooth(0.9, 1, k) * wired, many[ia + 1], rate[ia + 1]);
 

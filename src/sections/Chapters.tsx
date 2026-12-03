@@ -9,7 +9,7 @@ import { GROW_URL, PROJECT_SCREENS } from '../components/brand';
 import ChapterIntro from '../components/ChapterIntro';
 import { AlbiladNetwork, AipNetwork, buildNetwork } from '../components/networks';
 import DeviceShowcase from '../components/devices/DeviceShowcase';
-import ProcessArt from '../components/ProcessArt';
+import ProcessArt, { enterProcess, playProcess } from '../components/ProcessArt';
 import FlowIntro from '../components/FlowIntro';
 import { CaseView, CvCards, CvProcess, CvTech, SadaDiagram, GrowDiagram, WorkDiagram } from '../components/CaseView';
 import Trophies from '../components/Trophies';
@@ -141,33 +141,24 @@ export function Process() {
   const { t, lang } = useLang();
   const ref = useRef<HTMLElement>(null);
   const p = t.process;
+  // the heading, the first step and the first layer of the drawing arrive with the section
+  useStageTimeline(ref, (tl, q) => {
+    tl.fromTo(q('.pr-head'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3 }, 0.25)
+      .fromTo(q('.pr-steps'), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.3 }, 0.6);
+    enterProcess(tl, q);
+    tl.to({}, { duration: 0.01 }, 0.99);
+  }, [lang], { start: 'top 85%', end: 'top top' });
   useStageTimeline(ref, (tl, q) => {
     const steps = q('.pr-step');
     const ticks = q('.pr-tick');
     const c = centers(5);
-    const draw = (g: string, at: number, dur = 0.08) => {
-      const paths = q(`${g} .pa-d`);
-      tl.fromTo(q(g), { opacity: 0 }, { opacity: 1, duration: 0.02 }, at);
-      if (paths.length) tl.fromTo(paths, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: dur, stagger: dur / paths.length }, at);
-    };
-    tl.fromTo(q('.pr-head'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.05 }, 0);
     tl.fromTo(q('.pr-bar span'), { scaleX: 0 }, { scaleX: 1, duration: 0.96 }, 0.02);
-    // the artboard grows with each step
-    draw('.pa-s1', 0.0, 0.07);
-    tl.fromTo(q('.pa-q'), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.03, transformOrigin: '50% 50%' }, 0.05);
-    draw('.pa-s2', 0.17);
-    tl.to(q('.pa-s1, .pa-s2'), { opacity: 0, duration: 0.04 }, 0.4);
-    draw('.pa-s3', 0.41);
-    draw('.pa-s4', 0.63);
-    tl.fromTo(q('.pa-fill, .pa-leaf, .pa-code'), { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: 0.01 }, 0.65);
-    tl.to(q('.pa-wire'), { opacity: 0.35, duration: 0.04 }, 0.66);
-    draw('.pa-s5', 0.86);
-    tl.fromTo(q('.pa-badge'), { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.03 }, 0.9);
+    playProcess(tl, q);
     steps.forEach((s, i) => {
-      tl.fromTo(s, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.06 }, Math.max(0, c[i] - 0.06));
-      tl.fromTo(ticks[i], { opacity: 0.3 }, { opacity: 1, duration: 0.04 }, Math.max(0, c[i] - 0.05));
+      if (i) tl.fromTo(s, { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.06, ease: 'sine.out' }, c[i] - 0.06);
+      tl.fromTo(ticks[i], { opacity: i ? 0.3 : 1 }, { opacity: 1, duration: 0.04 }, Math.max(0, c[i] - 0.05));
       if (i < 4) {
-        tl.to(s, { opacity: 0, y: -20, duration: 0.05 }, c[i] + 0.12);
+        tl.fromTo(s, { opacity: 1, y: 0 }, { opacity: 0, y: -16, duration: 0.05, ease: 'sine.in', immediateRender: false }, c[i] + 0.115);
         tl.to(ticks[i], { opacity: 0.3, duration: 0.04 }, c[i] + 0.13);
       }
     });

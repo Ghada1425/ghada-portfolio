@@ -383,7 +383,7 @@ export function AmbientDust() {
   return (
     <>
       {/* final light */}
-      <Dust count={world.mobile ? 60 : 120} center={new THREE.Vector3(0, 1.2, LAMP.z + 1)} spread={[10, 7, 8]} color={C.gold} size={2} additive
+      <Dust count={world.mobile ? 24 : 44} center={new THREE.Vector3(0, 1.2, LAMP.z + 1)} spread={[10, 7, 8]} color={C.gold} size={2} additive
         getOpacity={() => (world.t > 11.9 ? 0.5 * world.lamp : 0)} />
     </>
   );

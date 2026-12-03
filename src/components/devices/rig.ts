@@ -19,16 +19,24 @@ export const smooth = (a: number, b: number, v: number) => {
   const x = clamp((v - a) / (b - a));
   return x * x * (3 - 2 * x);
 };
+/** a longer, softer start and finish than `smooth` — used for every change of screen */
+const glide = (a: number, b: number, v: number) => {
+  const x = clamp((v - a) / (b - a));
+  return x * x * x * (x * (x * 6 - 15) + 10);
+};
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** scroll → { seg, local, value }: each screen holds for most of its share, then turns into the next */
-export const HOLD = 0.68;
+export const HOLD = 0.58;
 export function stepAt(p: number, n: number) {
   const u = clamp(p) * n;
   const seg = Math.min(n - 1, Math.floor(u));
   const local = Math.min(1, u - seg);
-  return { seg, local, value: Math.min(n - 1, seg + (seg < n - 1 ? smooth(HOLD, 1, local) : 0)) };
+  return { seg, local, value: Math.min(n - 1, seg + (seg < n - 1 ? glide(HOLD, 1, local) : 0)) };
 }
+
+/** 0 while a screen rests, 1 in the middle of the change */
+const turn = (value: number) => Math.sin((value - Math.floor(value)) * Math.PI);
 
 /* ------------------------------------------------------------------ */
 /* geometry + materials                                                */
@@ -66,7 +74,7 @@ function screenMaterial(size: [number, number], radius: number, tex: THREE.Textu
       a: { value: tex }, b: { value: tex }, k: { value: 0 }, nav: { value: 0 },
       size: { value: new THREE.Vector2(size[0], size[1]) }, radius: { value: radius },
       light: { value: 1 }, alpha: { value: 1 }, gloss: { value: 0 },
-      warm: { value: new THREE.Color(0.95, 0.885, 0.8) },
+      warm: { value: new THREE.Color(0.96, 0.91, 0.84) },
       rect: { value: new THREE.Vector4(0, 0, 1, 1) },
     },
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
@@ -83,16 +91,16 @@ function screenMaterial(size: [number, number], radius: number, tex: THREE.Textu
         if(k<=0.0001){ c=texture2D(a,uv).rgb; }
         else {
           // the page scrolls upward into the next view; its navigation bar stays where it is
-          float y=uv.y-k;
-          vec3 body = y>=0.0 ? texture2D(a,vec2(uv.x,y)).rgb : texture2D(b,vec2(uv.x,y+1.0)).rgb;
+          float page=1.0-nav; float y=uv.y-k*page;
+          vec3 body = y>=0.0 ? texture2D(a,vec2(uv.x,y)).rgb : texture2D(b,vec2(uv.x,y+page)).rgb;
           vec3 bar = mix(texture2D(a,uv).rgb,texture2D(b,uv).rgb,k);
           c = uv.y>1.0-nav ? bar : body;
         }
         // warm, lowered light with a gentle fall-off: the interface keeps its own colours, only dimmer
-        float fall=1.0-0.2*smoothstep(0.15,0.95,length((vUv-vec2(0.42,0.66))*vec2(0.9,1.0)));
+        float fall=1.0-0.1*smoothstep(0.15,0.95,length((vUv-vec2(0.42,0.66))*vec2(0.9,1.0)));
         c*=warm*light*fall;
         float band=smoothstep(0.0,0.35,vUv.x+vUv.y*0.45-0.62+gloss)*(1.0-smoothstep(0.35,0.52,vUv.x+vUv.y*0.45-0.62+gloss));
-        c+=vec3(1.0,0.94,0.84)*band*0.028;
+        c+=vec3(1.0,0.94,0.84)*band*0.012;
         gl_FragColor=vec4(c,m*alpha);
         #include <colorspace_fragment>
       }`,
@@ -124,87 +132,85 @@ function blobTexture(inner: string, outer: string) {
 }
 
 /* ------------------------------------------------------------------ */
-/* the air around a device                                             */
+/* the structure around a device                                       */
 /* ------------------------------------------------------------------ */
 
-type Air = { group: THREE.Group; set: (time: number, presence: number, drift: number) => void };
+type Structure = { group: THREE.Group; set: (time: number, presence: number, p: number, turning: number, dir: number) => void };
+type Fragment = { at: [number, number, number]; size: [number, number] };
 
 /**
- * Quiet depth behind the product: a few translucent organic forms — lit only along their edges, slowly
- * breathing — and fine motes drifting at different distances. Never in front of a screen.
+ * Quiet digital depth, always behind the product: a fine grid of points that lies flat while a screen is being
+ * read and lets one slow wave through while the screens change, and a few empty interface outlines that slide
+ * apart with the change and return to their places. Nothing glows or twinkles.
  */
-function air(forms: { at: [number, number, number]; size: [number, number, number]; tint: string; seed: number; strength: number }[], box: [number, number, number], count: number): Air {
+function structure(fragments: Fragment[], grid: { w: number; h: number; z: number; step: number }): Structure {
   const group = new THREE.Group();
-  const geo = new THREE.IcosahedronGeometry(1, 40);
-  const mats = forms.map((f) => {
-    const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
-      uniforms: { t: { value: 0 }, seed: { value: f.seed }, tint: { value: new THREE.Color(f.tint) }, a: { value: 0 } },
-      vertexShader: `uniform float t; uniform float seed; varying vec3 vN; varying vec3 vV;
-        float w(vec3 p){ return sin(p.x*1.9+t*0.21+seed)*0.17+sin(p.y*2.3-t*0.17+seed*1.7)*0.15+sin((p.z+p.x)*2.7+t*0.13+seed*0.6)*0.1; }
-        void main(){
-          vec3 n=normalize(position); float d=w(n);
-          vec3 tx=normalize(cross(n,vec3(0.0,1.0,0.01))), ty=cross(n,tx); float e=0.02;
-          vec3 p0=n*(1.0+d), p1=normalize(n+tx*e), p2=normalize(n+ty*e); p1*=1.0+w(p1); p2*=1.0+w(p2);
-          vN=normalize(normalMatrix*normalize(cross(p1-p0,p2-p0)));
-          vec4 mv=modelViewMatrix*vec4(p0,1.0); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
-      fragmentShader: `uniform vec3 tint; uniform float a; varying vec3 vN; varying vec3 vV;
-        void main(){ float f=1.0-abs(dot(normalize(vN),normalize(vV))); float l=0.6+0.4*normalize(vN).y;
-          gl_FragColor=vec4(tint,(pow(f,2.6)*0.5+0.035)*l*a);
-          #include <colorspace_fragment>
-        }`,
-    });
-    const mesh = new THREE.Mesh(geo, m);
-    mesh.position.set(...f.at);
-    mesh.scale.set(...f.size);
-    mesh.renderOrder = -3;
-    group.add(mesh);
-    return { m, mesh, f };
-  });
-  // motes
-  let seed = 91;
-  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const pos = new Float32Array(count * 3), ph = new Float32Array(count), sz = new Float32Array(count);
-  for (let i = 0; i < count; i++) {
-    pos[i * 3] = (r() * 2 - 1) * box[0];
-    pos[i * 3 + 1] = (r() * 2 - 1) * box[1];
-    pos[i * 3 + 2] = -0.9 - r() * box[2];
-    ph[i] = r() * 6.283;
-    sz[i] = 0.5 + r() * r() * 1.8;
+  const cols = Math.round(grid.w / grid.step) + 1, rows = Math.round(grid.h / grid.step) + 1;
+  const pos = new Float32Array(cols * rows * 3);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const i = (y * cols + x) * 3;
+    pos[i] = (x / (cols - 1) - 0.5) * grid.w;
+    pos[i + 1] = (y / (rows - 1) - 0.5) * grid.h;
+    pos[i + 2] = grid.z;
   }
-  const pg = new THREE.BufferGeometry();
-  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  pg.setAttribute('ph', new THREE.BufferAttribute(ph, 1));
-  pg.setAttribute('sz', new THREE.BufferAttribute(sz, 1));
-  const pm = new THREE.ShaderMaterial({
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, toneMapped: false,
-    uniforms: { t: { value: 0 }, a: { value: 0 }, k: { value: 1 } },
-    vertexShader: `uniform float t; uniform float k; attribute float ph; attribute float sz; varying float vA;
-      void main(){ vec3 p=position; p.y+=sin(t*0.16+ph)*0.22; p.x+=cos(t*0.12+ph*1.6)*0.2;
-        vec4 mv=modelViewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=sz*k/-mv.z; vA=0.5+0.5*sin(t*0.45+ph*2.0); }`,
-    fragmentShader: `uniform float a; varying float vA; void main(){ float d=length(gl_PointCoord-0.5); float m=smoothstep(0.5,0.08,d);
-      gl_FragColor=vec4(0.72,0.55,0.36,m*a*(0.28+0.5*vA));
+    uniforms: { a: { value: 0 }, p: { value: 0 }, turn: { value: 0 }, k: { value: 1 }, halfSize: { value: new THREE.Vector2(grid.w / 2, grid.h / 2) } },
+    vertexShader: `uniform float p; uniform float turn; uniform float k; uniform vec2 halfSize; varying float vA;
+      void main(){ vec3 q=position; vec2 u=q.xy/halfSize;
+        float wave=sin(q.x*0.9+q.y*0.45-p*16.0);
+        q.z+=wave*0.55*turn;
+        vA=(1.0-smoothstep(0.35,1.0,length(u)))*(0.75+0.25*wave*turn);
+        vec4 mv=modelViewMatrix*vec4(q,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=max(1.4,k/-mv.z); }`,
+    fragmentShader: `uniform float a; varying float vA; void main(){ gl_FragColor=vec4(0.55,0.43,0.36,vA*a);
       #include <colorspace_fragment>
     }`,
   });
-  const pts = new THREE.Points(pg, pm);
+  const pts = new THREE.Points(geo, mat);
   pts.frustumCulled = false;
-  pts.renderOrder = -2;
+  pts.renderOrder = -3;
   group.add(pts);
+
+  const frags = fragments.map((f, i) => {
+    const g = new THREE.Group();
+    const shape = roundRect(f.size[0], f.size[1], Math.min(f.size[0], f.size[1]) * 0.16);
+    const fill = new THREE.MeshBasicMaterial({ color: '#8c6e5c', transparent: true, opacity: 0, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+    const line = new THREE.LineBasicMaterial({ color: '#b1957f', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+    const plane = new THREE.Mesh(new THREE.ShapeGeometry(shape, 10), fill);
+    const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(shape.getPoints(10)), line);
+    // two short lines of content, so a fragment reads as a piece of interface
+    const w = f.size[0], h = f.size[1];
+    const text = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([[-0.34, 0.14], [0.2, 0.14], [-0.34, -0.14], [-0.02, -0.14]].map(([x, y]) => new THREE.Vector3(x * w, y * h, 0.002))), line);
+    plane.renderOrder = edge.renderOrder = text.renderOrder = -2;
+    g.add(plane, edge, text);
+    group.add(g);
+    return { g, fill, line, f, side: Math.sign(f.at[0]) || 1, i };
+  });
+
   return {
     group,
-    set: (time, presence, drift) => {
-      mats.forEach(({ m, mesh, f }, i) => {
-        m.uniforms.t.value = time;
-        m.uniforms.a.value = presence * f.strength;
-        mesh.rotation.set(time * 0.02 + drift * 0.7 + i, drift * 1.1 + time * 0.015 * (i % 2 ? -1 : 1), drift * 0.4 + f.seed);
-        mesh.position.y = f.at[1] + (0.5 - drift) * (0.5 + i * 0.25);
+    set: (time, presence, p, turning, dir) => {
+      group.scale.x = dir; // the same composition, mirrored for Arabic
+      mat.uniforms.a.value = presence * 0.62;
+      mat.uniforms.p.value = p;
+      mat.uniforms.turn.value = turning;
+      mat.uniforms.k.value = window.innerHeight * 0.034 * Math.min(2, window.devicePixelRatio || 1);
+      const wide = window.innerWidth >= 900; // on phones the grid alone is enough
+      frags.forEach(({ g, fill, line, f, side, i }) => {
+        g.visible = wide;
+        if (!wide) return;
+        const late = smooth(0.15 + i * 0.07, 0.65 + i * 0.07, presence);
+        g.position.set(
+          f.at[0] + side * (turning * 0.34 + (1 - late) * 0.7),
+          f.at[1] + (0.5 - p) * (0.3 + (i % 3) * 0.16) + Math.sin(time * 0.22 + i * 1.9) * 0.018,
+          f.at[2] - turning * 0.4,
+        );
+        g.rotation.y = -side * (0.26 + turning * 0.1);
+        line.opacity = late * 0.42;
+        fill.opacity = late * 0.07;
       });
-      pm.uniforms.t.value = time;
-      pm.uniforms.a.value = presence;
-      pm.uniforms.k.value = window.innerHeight * 0.052 * Math.min(2, window.devicePixelRatio || 1);
-      pts.position.y = (drift - 0.5) * 0.9;
-      pts.rotation.y = (drift - 0.5) * 0.16;
     },
   };
 }
@@ -217,7 +223,7 @@ function buildSada(tex: THREE.Texture[]) {
   const root = new THREE.Group();
   const SW = 2, SH = 2 * (19.5 / 9);
   const body = slab(SW + 0.2, SH + 0.2, 0.26, 0.42, 0.05);
-  const metal = new THREE.MeshStandardMaterial({ color: '#8a745f', metalness: 1, roughness: 0.27, envMapIntensity: 0.85 });
+  const metal = new THREE.MeshStandardMaterial({ color: '#8a745f', metalness: 1, roughness: 0.38, envMapIntensity: 0.6 });
   const black = new THREE.MeshStandardMaterial({ color: '#0c0908', metalness: 0.1, roughness: 0.22, envMapIntensity: 0.4 });
   const faceGeo = new THREE.ShapeGeometry(roundRect(SW + 0.1, SH + 0.1, 0.37), 18);
   const screenGeo = new THREE.PlaneGeometry(SW, SH);
@@ -250,11 +256,11 @@ function buildSada(tex: THREE.Texture[]) {
     root.add(g);
     return { g, mat };
   });
-  const A = air([
-    { at: [-0.9, 1.0, -4.8], size: [2.1, 2.7, 1.5], tint: '#8d9a6a', seed: 1.3, strength: 0.62 },
-    { at: [2.2, -0.9, -5.2], size: [2.7, 2.3, 1.6], tint: '#b79a74', seed: 4.1, strength: 0.6 },
-    { at: [0.5, 2.1, -6.6], size: [3.3, 2.1, 1.6], tint: '#7d6a55', seed: 7.7, strength: 0.5 },
-  ], [4.6, 3.5, 4.6], 230);
+  const A = structure([
+    { at: [-2.0, 2.15, -2.8], size: [0.9, 0.58] },
+    { at: [2.95, 2.1, -3.2], size: [1.1, 0.7] },
+    { at: [2.75, -2.1, -2.6], size: [0.9, 0.58] },
+  ], { w: 10.4, h: 9.4, z: -4.2, step: 0.36 });
   root.add(A.group);
 
   /** where a phone stands when it is d places from focus */
@@ -265,14 +271,14 @@ function buildSada(tex: THREE.Texture[]) {
       x: sg * mix(mix(0, 1.95, near), 0.95, far) * spread,
       y: mix(mix(0, 0.16, near), 0.1, far),
       z: mix(mix(0.5, -1.7, near), -3.2, far),
-      ry: mix(-0.2, -sg * 0.5, near) * (ad > 1 ? 1 - far * 0.5 : 1),
-      light: mix(mix(0.74, 0.24, near), 0.12, far),
+      ry: mix(-0.13, -sg * 0.5, near) * (ad > 1 ? 1 - far * 0.5 : 1),
+      light: mix(mix(0.88, 0.2, near), 0.1, far),
       a: 1 - far * 0.6,
     };
   };
   return {
     root,
-    width: 5.6, height: 6.1, narrow: 3.7,
+    width: 5.5, height: 5.55, narrow: 3.0, lower: 0.2,
     render: (p: number, enter: number, time: number, o: { mobile: boolean; rtl: boolean }) => {
       const n = phones.length;
       const { value, local } = stepAt(p, n);
@@ -280,12 +286,12 @@ function buildSada(tex: THREE.Texture[]) {
       const dir = o.rtl ? -1 : 1;
       phones.forEach((ph, i) => {
         const s = slot(i - value, o.mobile ? 0.62 : 1);
-        ph.g.position.set(s.x * dir, s.y - (1 - inn) * (1.5 + i * 0.8) + Math.sin(time * 0.5 + i * 1.7) * 0.022, s.z);
-        ph.g.rotation.set(0.045 + Math.sin(time * 0.37 + i) * 0.01, s.ry * dir + (local - 0.35) * 0.14 * dir + (1 - inn) * 0.95 * dir, -0.012 * dir);
+        ph.g.position.set(s.x * dir, s.y - (1 - inn) * (1.5 + i * 0.8) + Math.sin(time * 0.32 + i * 1.7) * 0.014, s.z);
+        ph.g.rotation.set(0.03 + Math.sin(time * 0.26 + i) * 0.006, s.ry * dir + (local - 0.35) * 0.08 * dir + (1 - inn) * 0.6 * dir, -0.012 * dir);
         ph.mat.uniforms.light.value = s.light * mix(0.12, 1, smooth(0.35, 1, enter));
         ph.mat.uniforms.gloss.value = (local - 0.4) * 0.5;
       });
-      A.set(time, smooth(0.2, 0.95, enter), p);
+      A.set(time, smooth(0.3, 1, enter), p, turn(value), dir);
     },
   };
 }
@@ -378,16 +384,17 @@ function buildGrow(tex: THREE.Texture[]) {
   floor.renderOrder = -1;
   root.add(floor);
 
-  const A = air([
-    { at: [-2.3, 2.5, -5.4], size: [2.7, 2.2, 1.5], tint: '#8d9a6a', seed: 2.2, strength: 0.46 },
-    { at: [2.5, 1.5, -6], size: [2.9, 2.5, 1.6], tint: '#b79a74', seed: 5.6, strength: 0.5 },
-  ], [5, 3.4, 4.4], 190);
+  const A = structure([
+    { at: [-1.5, 2.2, -3.4], size: [1.15, 0.7] },
+    { at: [3.3, 2.0, -3.3], size: [1.3, 0.8] },
+    { at: [3.45, -0.5, -2.8], size: [0.95, 0.6] },
+  ], { w: 12.5, h: 9, z: -4.4, step: 0.38 });
   A.group.position.y = 1.6;
   root.add(A.group);
 
   return {
     root,
-    width: 6.6, height: 5.3, narrow: 6.25,
+    width: 6.0, height: 4.7, narrow: 5.9, lower: 0,
     render: (p: number, enter: number, time: number, o: { mobile: boolean; rtl: boolean }) => {
       const n = tex.length;
       const { seg, local, value } = stepAt(p, n);
@@ -401,26 +408,26 @@ function buildGrow(tex: THREE.Texture[]) {
       mat.uniforms.a.value = tex[ia];
       mat.uniforms.b.value = tex[ib];
       mat.uniforms.k.value = ia === ib ? 0 : k;
-      const lifting = smooth(0.1, 0.34, local) * (seg < n - 1 ? 1 - smooth(0.5, HOLD, local) : 1);
+      const lifting = glide(0.04, 0.3, local) * (seg < n - 1 ? 1 - glide(HOLD - 0.2, HOLD, local) : 1);
       const lifted = LIFTS[seg].length ? lifting : 0;
-      mat.uniforms.light.value = mix(0.08, 0.9, smooth(0.35, 1, open)) * (1 - lifted * 0.34);
-      mat.uniforms.gloss.value = Math.sin(time * 0.16) * 0.06 + (p - 0.5) * 0.4;
+      mat.uniforms.light.value = mix(0.08, 0.94, smooth(0.35, 1, open)) * (1 - lifted * 0.3);
+      mat.uniforms.gloss.value = (p - 0.5) * 0.3;
       cards.forEach((c) => {
         const on = c.si === seg ? lifting : 0;
         const l = smooth(0, 1, clamp((on - (c.i / Math.max(1, c.n)) * 0.22) / 0.78));
         const away = c.i - (c.n - 1) / 2;
         c.g.visible = l > 0.002;
-        c.g.position.set(c.x + away * 0.16 * l, c.y + (0.1 + Math.sin(time * 0.6 + c.i) * 0.018) * l, 0.05 + l * (0.5 + (c.i % 2) * 0.2));
+        c.g.position.set(c.x + away * 0.16 * l, c.y + (0.1 + Math.sin(time * 0.35 + c.i) * 0.01) * l, 0.05 + l * (0.5 + (c.i % 2) * 0.2));
         c.g.rotation.y = -away * 0.07 * l;
         c.m.uniforms.light.value = 0.9 + l * 0.04;
         (c.sh.material as THREE.MeshBasicMaterial).opacity = l * 0.9;
         c.sh.position.set(0.06 * l, -0.12 * l, 0.048 - c.g.position.z); // the shadow stays on the glass
       });
       const inn = smooth(0, 1, enter);
-      root.rotation.y = dir * (-0.36 + p * 0.44) + Math.sin(time * 0.22) * 0.012;
-      root.rotation.x = mix(0.34, 0.13, inn) - p * 0.03;
-      root.position.y = -1.75 - (1 - inn) * 1.1 + Math.sin(time * 0.4) * 0.015;
-      A.set(time, smooth(0.2, 0.95, enter), p);
+      root.rotation.y = dir * (-0.2 + p * 0.24) + Math.sin(time * 0.18) * 0.006;
+      root.rotation.x = mix(0.3, 0.09, inn) - p * 0.02;
+      root.position.y = -1.75 - (1 - inn) * 1.1 + Math.sin(time * 0.28) * 0.01;
+      A.set(time, smooth(0.3, 1, enter), p, turn(value), dir);
     },
   };
 }
@@ -438,11 +445,11 @@ export function createRig(canvas: HTMLCanvasElement, opts: RigOptions): Rig {
   const pm = new THREE.PMREMGenerator(gl);
   const envRT = pm.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.72;
+  scene.environmentIntensity = 0.62;
   pm.dispose();
   const key = new THREE.DirectionalLight('#f2e2cb', 1.35);
   key.position.set(-4, 6, 6);
-  const rim = new THREE.DirectionalLight('#d7bb98', 1.5);
+  const rim = new THREE.DirectionalLight('#d7bb98', 0.6);
   rim.position.set(6, 2, -5);
   scene.add(key, rim, new THREE.AmbientLight('#7a6352', 0.5));
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
@@ -469,12 +476,13 @@ export function createRig(canvas: HTMLCanvasElement, opts: RigOptions): Rig {
     camera.aspect = W / H;
     // the device gets the whole canvas on phones, and the far ~58% of it beside the copy on wide screens
     const share = mobile ? 1 : 0.58;
-    const needW = (mobile ? model.narrow : model.width) / share, needH = model.height;
+    const needW = (mobile ? model.narrow : model.width) / share, needH = model.height * (mobile ? 0.9 : 1);
     const tan = Math.tan((camera.fov * Math.PI) / 360);
     const dist = Math.max(needH / (2 * tan), needW / (2 * tan * camera.aspect));
     camera.position.set(0, 0, dist + 0.6);
     camera.updateProjectionMatrix();
     const viewW = 2 * tan * (dist + 0.6) * camera.aspect;
+    holder.position.y = mobile ? 0 : -model.lower; // clear of the header
     holder.position.x = mobile ? 0 : (rtl ? -1 : 1) * viewW * 0.2;
   };
   const t0 = performance.now();
