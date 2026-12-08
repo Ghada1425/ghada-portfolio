@@ -34,6 +34,8 @@ export const world = {
   /** 0..1 — how far we are inside the Albilad branded space (darkens the atmosphere) */
   bank: 0,
   pointer: { x: 0, y: 0 },
+  /** true while the opening's own opaque canvas covers the whole screen: the world need not paint behind it */
+  covered: false,
   /** reading direction — the product visual sits opposite the text column */
   dir: 'rtl' as 'rtl' | 'ltr',
 };

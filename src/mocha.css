@@ -894,3 +894,42 @@ html[dir='rtl'] .wkx-name {
 .ci-light {
   filter: drop-shadow(0 0 4px rgba(215, 187, 152, 0.4));
 }
+
+/* the opening: the name smaller, just below the middle, at the centre of the portal it will be framed by; the quote
+   soft and low, flowing beneath where the portal forms */
+.op-id .wordmark {
+  font-size: max(28px, calc(var(--fs-mark) * 0.74));
+}
+
+.op-wave .wave-text {
+  fill-opacity: 0.52;
+}
+
+.op-id {
+  translate: 0 12.6vh;
+  translate: 0 12.6svh;
+}
+
+.op-wave {
+  translate: 0 15vh;
+  translate: 0 15svh;
+}
+
+/* tall screens: phones and tablets held upright */
+@media (max-aspect-ratio: 1/1) {
+  .op-id {
+    translate: 0 4.9vh;
+    translate: 0 4.9svh;
+  }
+
+  .op-wave {
+    translate: 0 11.5vh;
+    translate: 0 11.5svh;
+  }
+}
+
+@media (max-width: 640px) {
+  .op-id .wordmark {
+    font-size: clamp(24px, 7vw, 30px);
+  }
+}

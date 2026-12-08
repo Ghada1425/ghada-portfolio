@@ -745,45 +745,9 @@ html:lang(en) .question {
   opacity: 0;
 }
 
-.op-cue {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  translate: -50% 0;
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  font-family: var(--f-sans);
-  font-size: 12px;
-  text-decoration: none;
-  color: rgba(240, 228, 215, 0.6);
-}
-
-.op-cue-line {
-  width: 1px;
-  height: 42px;
-  background: linear-gradient(transparent, var(--gold));
-  animation: cue 2.6s ease-in-out infinite;
-  transform-origin: top;
-}
-
-@keyframes cue {
-  0% {
-    transform: scaleY(0);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-  100% {
-    transform: scaleY(1);
-    opacity: 0;
-  }
-}
-
 .intro-1,
 .intro-2,
-.intro-3,
-.intro-4 {
+.intro-3 {
   animation: introRise 1.8s var(--ease) both;
 }
 
@@ -798,10 +762,6 @@ html:lang(en) .question {
 
 .intro-3 {
   animation-delay: 3.3s;
-}
-
-.intro-4 {
-  animation-delay: 4s;
 }
 
 @keyframes introRise {

@@ -1,7 +1,15 @@
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { CameraRig, Atmosphere, Lights, Lamp, AmbientDust } from './scenes';
 import { world } from './store';
+
+/** Paint the world each frame — except while the opening covers it completely. Everything else keeps running. */
+function Paint() {
+  useFrame(({ gl, scene, camera }) => {
+    if (!world.covered) gl.render(scene, camera);
+  }, 1);
+  return null;
+}
 
 /** One fixed canvas behind the whole page — a single world the camera flies through. */
 export default function Experience() {
@@ -22,6 +30,7 @@ export default function Experience() {
         <Lights />
         <AmbientDust />
         <Lamp />
+        <Paint />
       </Canvas>
     </div>
   );

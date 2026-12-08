@@ -4,16 +4,19 @@ import type { Lang } from '../content';
 
 /**
  * Language selector with a camera-style focus frame: four fine corner brackets that sit on the
- * active language. On a visitor's very first entry (no saved choice, never seen before) the frame
- * scans between the two options, slows, and settles on English. The frame is decorative; each
+ * active language. Each time the page opens, once the header has appeared, the frame makes one calm
+ * pass — a slow glide across to the other language, a breath, and back — opening very slightly as it
+ * travels and tightening as it settles, like a lens finding focus. The frame is decorative; each
  * option is a real button with its own keyboard focus ring.
  */
-const SEEN = 'langIntroSeen';
 
 export default function LangFocus({ lang, onChoose, label }: { lang: Lang; onChoose: (l: Lang) => void; label: string }) {
   const group = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLSpanElement>(null);
   const scanning = useRef(false);
+  const pass = useRef<gsap.core.Timeline | null>(null);
+  const current = useRef(lang);
+  current.current = lang;
 
   const boxOf = (l: Lang) => {
     const g = group.current;
@@ -34,6 +37,13 @@ export default function LangFocus({ lang, onChoose, label }: { lang: Lang; onCho
 
   // follow the active language (also after the header mirrors for RTL)
   useLayoutEffect(() => {
+    // a choice made during the opening pass ends the pass: the frame goes straight to it
+    if (scanning.current && pass.current) {
+      pass.current.kill();
+      pass.current = null;
+      scanning.current = false;
+      if (frame.current) gsap.to(frame.current, { opacity: 1, scale: 1, duration: 0.3, overwrite: 'auto' });
+    }
     // wait for the document direction to flip (set in an effect) before measuring
     let raf = requestAnimationFrame(() => {
       raf = requestAnimationFrame(() => !scanning.current && place(lang, true));
@@ -50,46 +60,34 @@ export default function LangFocus({ lang, onChoose, label }: { lang: Lang; onCho
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
 
-  // first-ever visit: a brief scan that settles on English
+  // the opening pass: across to the other language and back, settling on the one being shown
   useEffect(() => {
-    let saved: string | null = null;
-    let seen: string | null = null;
-    try {
-      saved = localStorage.getItem('lang');
-      seen = localStorage.getItem(SEEN);
-    } catch {
-      return;
-    }
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (saved || seen || reduced || lang !== 'en') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const f = frame.current;
-    const en = boxOf('en');
-    const ar = boxOf('ar');
-    if (!f || !en || !ar) return;
-    scanning.current = true;
-    const to = (b: typeof en, d: number, ease: string) => ({ x: b.x, y: b.y, width: b.w, height: b.h, duration: d, ease });
-    const tl = gsap.timeline({
-      delay: 0.5,
-      onComplete: () => {
-        scanning.current = false;
-        try {
-          localStorage.setItem(SEEN, '1');
-        } catch {
-          /* ignore */
-        }
-      },
-    });
-    gsap.set(f, { x: en.x, y: en.y, width: en.w, height: en.h, opacity: 0 });
-    tl.to(f, { opacity: 1, duration: 0.3 })
-      .to(f, to(ar, 0.42, 'sine.inOut'))
-      .to(f, to(en, 0.5, 'sine.inOut'))
-      .to(f, to(ar, 0.62, 'sine.inOut'))
-      .to(f, to(en, 0.9, 'power3.out'))
-      .to(f, { scale: 1.12, duration: 0.14, ease: 'sine.out', transformOrigin: '50% 50%' }, '-=0.05')
-      .to(f, { scale: 1, duration: 0.35, ease: 'power2.out' })
-      .fromTo(f, { '--glow': 1 }, { '--glow': 0, duration: 1.2 }, '<');
+    if (!f) return;
+    const timer = window.setTimeout(() => {
+      const home = boxOf(current.current);
+      const away = boxOf(current.current === 'en' ? 'ar' : 'en');
+      if (!home || !away) return;
+      scanning.current = true;
+      const at = (b: typeof home) => ({ x: b.x, y: b.y, width: b.w, height: b.h });
+      gsap.set(f, { ...at(home), opacity: 1, scale: 1, transformOrigin: '50% 50%' });
+      pass.current = gsap
+        .timeline({
+          onComplete: () => {
+            scanning.current = false;
+            pass.current = null;
+            place(current.current, true);
+          },
+        })
+        .to(f, { ...at(away), scale: 1.07, duration: 1.15, ease: 'sine.inOut' })
+        .to(f, { ...at(home), scale: 1.07, duration: 1.4, ease: 'power3.inOut' }, '+=0.35')
+        .to(f, { scale: 1, duration: 0.7, ease: 'power2.out' }, '-=0.3');
+    }, 1100);
     return () => {
-      tl.kill();
+      window.clearTimeout(timer);
+      pass.current?.kill();
+      pass.current = null;
       scanning.current = false;
       gsap.set(f, { opacity: 1, scale: 1 });
     };

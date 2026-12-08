@@ -30,9 +30,9 @@ export function Kicker({ index, children }: { index: string; children: ReactNode
 
 /**
  * The approved wave sentence — always in English.
- * Entirely scroll-driven: the caller passes progress (0..1) to `api.current(p)`.
- * The letters travel along a real SVG text path whose curvature changes with the same progress,
- * so when scrolling stops, the sentence stops; scrolling up plays it backwards.
+ * The letters travel along a real SVG text path. Scroll carries the sentence along it (the caller passes
+ * progress 0..1 to `api.current(p)`; scrolling up plays it backwards), and the path itself keeps flowing —
+ * a slow swell with a softer ripple riding on it — so the sentence moves like a gentle wave even at rest.
  */
 export function WaveSentence({ api }: { api: { current: ((p: number) => void) | null } }) {
   const pathRef = useRef<SVGPathElement>(null);
@@ -43,33 +43,70 @@ export function WaveSentence({ api }: { api: { current: ((p: number) => void) | 
   const H = 300;
 
   useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let p = 0, time = 0, raf = 0, seen = true;
+    // the drawn width and the sentence's length change only with the layout and the font, so they are read then,
+    // not every frame (reading them right after reshaping the path would force a layout each frame)
+    let svgW = W, textLen = W * 0.55;
+    const measure = () => {
+      svgW = svgRef.current?.getBoundingClientRect().width || W;
+      textLen = textEl.current?.getComputedTextLength() || W * 0.55;
+    };
     // one continuous line, wider than the viewport: where does the visible window begin and end on the path?
-    const draw = (p: number) => {
-      const svg = svgRef.current;
-      const amp = 16 + 18 * Math.sin(Math.PI * p);
-      const phase = 0.6 + p * 2.2;
+    const shape = () => {
+      const amp = 36 + 18 * Math.sin(Math.PI * p) + 10 * Math.sin(time * 0.35);
+      const phase = 0.6 + p * 2.2 - time * 0.5;
       let d = '';
-      for (let i = 0; i <= 140; i++) {
-        const x = (i / 140) * W;
-        const y = H / 2 + Math.sin((x / W) * Math.PI * 3.2 + phase) * amp;
+      for (let i = 0; i <= 160; i++) {
+        const u = i / 160, x = u * W;
+        const y = H / 2 + Math.sin(u * Math.PI * 3.2 + phase) * amp + Math.sin(u * Math.PI * 7.4 - time * 0.8 + 1.3) * amp * 0.28;
         d += (i ? ' L ' : 'M ') + x.toFixed(1) + ' ' + y.toFixed(1);
       }
       pathRef.current?.setAttribute('d', d);
-      const svgW = svg?.getBoundingClientRect().width || W;
       const view = Math.min(1, window.innerWidth / svgW);
       const start = (1 - view) / 2 + 0.012; // the first word starts just inside the left edge of the screen
-      const len = (textEl.current?.getComputedTextLength() || W * 0.55) / W;
+      const len = textLen / W;
       const end = start - len - 0.04; // …and the last word leaves past the left edge
       textRef.current?.setAttribute('startOffset', ((start + (end - start) * p) * 100).toFixed(3) + '%');
     };
+    const draw = (next: number) => {
+      p = next;
+      shape();
+    };
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      time = (now - t0) / 1000;
+      shape();
+      raf = seen && !document.hidden ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => {
+      if (!reduced && seen && !document.hidden && !raf) raf = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      wake();
+    });
+    if (svgRef.current) io.observe(svgRef.current);
+    measure();
     api.current = draw;
     draw(0);
-    const onR = () => draw(0);
+    wake();
+    const onR = () => {
+      measure();
+      shape();
+    };
+    const ro = new ResizeObserver(onR);
+    if (svgRef.current) ro.observe(svgRef.current);
     window.addEventListener('resize', onR);
-    document.fonts?.ready.then(() => draw(0));
+    document.addEventListener('visibilitychange', wake);
+    document.fonts?.ready.then(onR);
     return () => {
       api.current = null;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
       window.removeEventListener('resize', onR);
+      document.removeEventListener('visibilitychange', wake);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

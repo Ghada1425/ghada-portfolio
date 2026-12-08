@@ -13,7 +13,7 @@ import ProcessArt, { enterProcess, playProcess } from '../components/ProcessArt'
 import FlowIntro from '../components/FlowIntro';
 import { CaseView, CvCards, CvProcess, CvTech, SadaDiagram, GrowDiagram, WorkDiagram } from '../components/CaseView';
 import Trophies from '../components/Trophies';
-import MindField, { type MindDrive } from '../components/MindField';
+import NetworkPortal, { type HaloDrive } from '../components/NetworkPortal';
 import WorkForms, { type FormsApi } from '../components/WorkForms';
 import ParticleField, { type FieldApi, phase } from '../components/ParticleField';
 
@@ -29,23 +29,22 @@ function Chapter({ id, className = '', label, children, sectionRef }: { id: stri
 }
 
 /* ================================================================== */
-/* 00 — Opening: the name, then a sentence that becomes light           */
+/* 00 — Opening: the name, and a network that gathers into a portal     */
 /* ================================================================== */
 export function Opening() {
   const { t, lang } = useLang();
   const ref = useRef<HTMLElement>(null);
   const wave = useRef<((p: number) => void) | null>(null);
-  const mind = useRef<MindDrive>({ p: 0 }).current;
+  const mind = useRef<HaloDrive>({ p: 0 }).current;
   useStageTimeline(ref, (tl, q) => {
     const proxy = { p: 0 };
-    // explicit start values: the intro fade-ins may still be at 0 when this timeline is built
-    tl.fromTo(q('.op-cue'), { opacity: 1 }, { opacity: 0, duration: 0.03 }, 0)
-      // scroll is learning: the one network grows, connects and settles into ordered layers
-      .fromTo(mind, { p: 0 }, { p: 1, duration: 0.86, ease: 'none' }, 0)
-      // the sentence beneath the signature travels along its curve — scroll is the only engine
+    // explicit start values: the intro fade-ins may still be at 0 when this timeline is built.
+    // Scroll is the only invitation: the network gathers around the name into a portal, and the camera passes through it
+    tl.fromTo(mind, { p: 0 }, { p: 1, duration: 0.97, ease: 'none' }, 0)
+      // the sentence travels along its flowing line while the network gathers around the name
       .to(proxy, { p: 1, duration: 0.6, onUpdate: () => wave.current?.(proxy.p) }, 0.02)
       .fromTo(q('.op-wave'), { opacity: 1 }, { opacity: 0, duration: 0.05, immediateRender: false }, 0.59)
-      // the finished network and the name leave together
+      // the network and the name leave together, as the camera passes through the portal
       .fromTo(q('.mind'), { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 0.87)
       .fromTo(q('.op-id'), { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -18, filter: 'blur(4px)', duration: 0.1, immediateRender: false }, 0.88);
   }, [lang]);
@@ -53,7 +52,7 @@ export function Opening() {
     <Chapter id="opening" label={t.nav.chapters[0]} sectionRef={ref}>
       <div className="stage op-stage">
         <div className="dawn" aria-hidden="true">
-          <MindField drive={mind} rtl={lang === 'ar'} />
+          <NetworkPortal drive={mind} />
           <span className="dawn-shadow" />
         </div>
         <div className="op-center">
@@ -68,10 +67,6 @@ export function Opening() {
             <WaveSentence api={wave} />
           </div>
         </div>
-        <a className="op-cue intro-4" href="#about">
-          <span className="op-cue-line" aria-hidden="true" />
-          {t.opening.cue}
-        </a>
       </div>
     </Chapter>
   );
