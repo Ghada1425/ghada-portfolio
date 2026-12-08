@@ -35,7 +35,7 @@ function Chapter({ id, className = '', label, children, sectionRef }: { id: stri
 /* ================================================================== */
 /** the hero's Arabic name, exactly as approved (U+0640 tatweel stretches the connecting letters) */
 const HERO_NAME = 'غــــــاده الــعــايـدي';
-const TRIAD = ['CURIOSITY.', 'CREATION.', 'DISCOVERY.'];
+const TRIAD = { en: ['CURIOSITY.', 'CREATION.', 'DISCOVERY.'], ar: ['فضول.', 'إبداع.', 'اكتشاف.'] };
 
 export function Opening() {
   const { t, lang } = useLang();
@@ -49,18 +49,20 @@ export function Opening() {
     // explicit start values: the intro fade-ins may still be at 0 when this timeline is built.
     // The network gathers into the portal over the whole span; the words play out in the middle of it
     tl.fromTo(mind, { p: 0 }, { p: 1, duration: 0.97, ease: 'none' }, 0)
-      // the opening scene leaves first: the quote drifts on a little as it fades, then the name and signature
-      .to(proxy, { p: 0.22, duration: 0.12, onUpdate: () => wave.current?.(proxy.p) }, 0.01)
+      // the opening scene leaves first: the quote flows along its wave as it fades (it moves only with scroll),
+      // then the name and signature
+      .to(proxy, { p: 1, duration: 0.13, onUpdate: () => wave.current?.(proxy.p) }, 0)
       .fromTo(q('.op-wave'), { opacity: 1 }, { opacity: 0, duration: 0.08, immediateRender: false }, 0.05)
       .fromTo(q('.op-id'), { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: still ? 0 : -14, filter: 'blur(6px)', duration: 0.09, ease: 'power1.in', immediateRender: false }, 0.06);
-    // CURIOSITY. CREATION. DISCOVERY. — each rises into place, the ones before it staying
+    // CURIOSITY. CREATION. DISCOVERY. (فضول. إبداع. اكتشاف.) — slowly, one by one, each rising fully into place
+    // before the next begins, the ones before it staying
     q('.op-triad span').forEach((el, i) => {
-      tl.fromTo(el, { opacity: 0, y: rise('0.55em'), filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.09, ease: 'power2.out' }, 0.17 + i * 0.1);
+      tl.fromTo(el, { opacity: 0, y: rise('0.6em'), filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.11, ease: 'power2.out' }, 0.16 + i * 0.115);
     });
     // …then leave together, revealing BEYOND THE FAMILIAR. as the portal closes
-    tl.to(q('.op-triad'), { opacity: 0, y: rise('-0.35em'), filter: 'blur(6px)', duration: 0.06, ease: 'power1.in' }, 0.5);
+    tl.to(q('.op-triad'), { opacity: 0, y: rise('-0.35em'), filter: 'blur(6px)', duration: 0.06, ease: 'power1.in' }, 0.53);
     q('.op-beyond span').forEach((el, i) => {
-      tl.fromTo(el, { opacity: 0, y: rise('0.55em'), filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.08, ease: 'power2.out' }, 0.56 + i * 0.05);
+      tl.fromTo(el, { opacity: 0, y: rise('0.55em'), filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.07, ease: 'power2.out' }, 0.6 + i * 0.04);
     });
     // the portal opens and the camera passes through it; the line goes with it
     tl.to(q('.op-beyond'), { opacity: 0, scale: still ? 1 : 1.12, filter: 'blur(6px)', duration: 0.08, ease: 'power1.in' }, 0.8)
@@ -85,13 +87,13 @@ export function Opening() {
             <WaveSentence api={wave} />
           </div>
         </div>
-        <div className="op-words" lang="en" dir="ltr">
-          <p className="op-triad">
-            {TRIAD.map((w) => (
+        <div className="op-words">
+          <p className="op-triad" lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+            {TRIAD[lang].map((w) => (
               <span key={w}>{w}</span>
             ))}
           </p>
-          <p className="op-beyond">
+          <p className="op-beyond" lang="en" dir="ltr">
             <span>BEYOND THE</span>
             <span>FAMILIAR.</span>
           </p>

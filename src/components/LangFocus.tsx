@@ -4,17 +4,19 @@ import type { Lang } from '../content';
 
 /**
  * Language selector with a camera-style focus frame: four fine corner brackets that sit on the
- * active language. Each time the page opens, once the header has appeared, the frame makes one calm
- * pass — a slow glide across to the other language, a breath, and back — opening very slightly as it
- * travels and tightening as it settles, like a lens finding focus. The frame is decorative; each
- * option is a real button with its own keyboard focus ring.
+ * active language. Each time the page opens, the frame makes one calm pass — a slow glide across to
+ * the other language, a breath, and back — opening very slightly as it travels and tightening as it
+ * settles, like a lens finding focus, then it rests. The glide runs on the compositor (each corner
+ * moves by transform alone), so the page's own first work — fonts, the opening's set-up — cannot
+ * make it stutter; it also waits for a calm moment before it starts. The frame is
+ * decorative; each option is a real button with its own keyboard focus ring.
  */
 
 export default function LangFocus({ lang, onChoose, label }: { lang: Lang; onChoose: (l: Lang) => void; label: string }) {
   const group = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLSpanElement>(null);
   const scanning = useRef(false);
-  const pass = useRef<gsap.core.Timeline | null>(null);
+  const pass = useRef<{ kill: () => void } | null>(null);
   const current = useRef(lang);
   current.current = lang;
 
@@ -42,7 +44,7 @@ export default function LangFocus({ lang, onChoose, label }: { lang: Lang; onCho
       pass.current.kill();
       pass.current = null;
       scanning.current = false;
-      if (frame.current) gsap.to(frame.current, { opacity: 1, scale: 1, duration: 0.3, overwrite: 'auto' });
+      if (frame.current) gsap.set(frame.current, { opacity: 1, scale: 1 });
     }
     // wait for the document direction to flip (set in an effect) before measuring
     let raf = requestAnimationFrame(() => {
@@ -65,31 +67,72 @@ export default function LangFocus({ lang, onChoose, label }: { lang: Lang; onCho
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const f = frame.current;
     if (!f) return;
-    const timer = window.setTimeout(() => {
+    let timer = 0, raf = 0, last = 0, calm = 0, ended = false;
+    const mounted = performance.now();
+    const begin = () => {
+      if (ended) return;
+      ended = true;
       const home = boxOf(current.current);
       const away = boxOf(current.current === 'en' ? 'ar' : 'en');
       if (!home || !away) return;
       scanning.current = true;
-      const at = (b: typeof home) => ({ x: b.x, y: b.y, width: b.w, height: b.h });
-      gsap.set(f, { ...at(home), opacity: 1, scale: 1, transformOrigin: '50% 50%' });
-      pass.current = gsap
-        .timeline({
-          onComplete: () => {
-            scanning.current = false;
-            pass.current = null;
-            place(current.current, true);
-          },
-        })
-        .to(f, { ...at(away), scale: 1.07, duration: 1.15, ease: 'sine.inOut' })
-        .to(f, { ...at(home), scale: 1.07, duration: 1.4, ease: 'power3.inOut' }, '+=0.35')
-        .to(f, { scale: 1, duration: 0.7, ease: 'power2.out' }, '-=0.3');
-    }, 1100);
+      gsap.set(f, { x: home.x, y: home.y, width: home.w, height: home.h, opacity: 1, scale: 1 });
+      // each corner travels from its place on the active option to its place on the other one and back,
+      // opening a touch on the way (the lens breathing) and tightening as it settles
+      const corners = Array.from(f.querySelectorAll<HTMLElement>('.lf-c'));
+      const sides: [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]]; // tl, tr, bl, br
+      const T = 3200;
+      const glide = 'cubic-bezier(0.37, 0, 0.63, 1)', back = 'cubic-bezier(0.65, 0, 0.35, 1)', settle = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const runs = corners.map((c, k) => {
+        const [sx, sy] = sides[k];
+        const open = (b: typeof home) => [(sx ? 1 : -1) * b.w * 0.035, (sy ? 1 : -1) * b.h * 0.035];
+        const [ax, ay] = open(away), [hx, hy] = open(home);
+        const dx = away.x + sx * away.w - (home.x + sx * home.w) + ax;
+        const dy = away.y + sy * away.h - (home.y + sy * home.h) + ay;
+        const at = (x: number, y: number) => `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+        return c.animate(
+          [
+            { transform: at(0, 0), easing: glide },
+            { transform: at(dx, dy), offset: 0.36 },
+            { transform: at(dx, dy), offset: 0.47, easing: back },
+            { transform: at(hx, hy), offset: 0.86, easing: settle },
+            { transform: at(0, 0) },
+          ],
+          { duration: T, fill: 'none' },
+        );
+      });
+      const finish = () => {
+        if (!scanning.current) return;
+        scanning.current = false;
+        pass.current = null;
+        place(current.current, true);
+      };
+      runs[0]?.finished.then(finish, () => {});
+      pass.current = { kill: () => runs.forEach((a) => a.cancel()) };
+    };
+    // wait for a quiet main thread: a run of smooth frames, at least a moment after the page appears (at most 6 s)
+    const watch = (now: number) => {
+      if (ended) return;
+      calm = last && now - last < 26 ? calm + 1 : 0;
+      last = now;
+      if ((calm >= 18 && now - mounted > 1200) || now - mounted > 6000) {
+        timer = window.setTimeout(begin, 150);
+        return;
+      }
+      raf = requestAnimationFrame(watch);
+    };
+    const go = () => {
+      if (!ended && !raf) raf = requestAnimationFrame(watch);
+    };
+    if (document.fonts?.ready) document.fonts.ready.then(go, go);
+    else go();
     return () => {
+      ended = true;
+      cancelAnimationFrame(raf);
       window.clearTimeout(timer);
       pass.current?.kill();
       pass.current = null;
       scanning.current = false;
-      gsap.set(f, { opacity: 1, scale: 1 });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

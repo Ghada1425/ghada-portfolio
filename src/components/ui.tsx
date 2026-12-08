@@ -30,9 +30,9 @@ export function Kicker({ index, children }: { index: string; children: ReactNode
 
 /**
  * The approved wave sentence — always in English.
- * The letters travel along a real SVG text path. Scroll carries the sentence along it (the caller passes
- * progress 0..1 to `api.current(p)`; scrolling up plays it backwards), and the path itself keeps flowing —
- * a slow swell with a softer ripple riding on it — so the sentence moves like a gentle wave even at rest.
+ * The letters sit on a real SVG text path: a gentle, still wave, the sentence centred on the screen. It moves only
+ * with scroll — the caller passes progress 0..1 to `api.current(p)` and the line swells and flows as the sentence
+ * drifts along it; scrolling up plays it backwards. On narrow screens it is set just small enough to fit.
  */
 export function WaveSentence({ api }: { api: { current: ((p: number) => void) | null } }) {
   const pathRef = useRef<SVGPathElement>(null);
@@ -43,54 +43,48 @@ export function WaveSentence({ api }: { api: { current: ((p: number) => void) | 
   const H = 300;
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let p = 0, time = 0, raf = 0, seen = true;
-    // the drawn width and the sentence's length change only with the layout and the font, so they are read then,
-    // not every frame (reading them right after reshaping the path would force a layout each frame)
-    let svgW = W, textLen = W * 0.55;
+    let p = 0;
+    // the drawn width and the sentence's length change only with the layout and the font, so they are read then
+    let textLen = W * 0.2;
     const measure = () => {
-      svgW = svgRef.current?.getBoundingClientRect().width || W;
-      textLen = textEl.current?.getComputedTextLength() || W * 0.55;
+      const svg = svgRef.current, t = textEl.current;
+      if (!svg || !t) return;
+      t.style.fontSize = '';
+      const svgW = svg.getBoundingClientRect().width || W;
+      const len = t.getComputedTextLength() || W * 0.2;
+      // the whole sentence stays on screen: if it is wider than the room, it is set a little smaller
+      const room = window.innerWidth * 0.92, wide = len * (svgW / W);
+      if (wide > room) {
+        const k = room / wide;
+        t.style.fontSize = `${parseFloat(getComputedStyle(t).fontSize) * k}px`;
+        textLen = len * k;
+      } else textLen = len;
     };
-    // one continuous line, wider than the viewport: where does the visible window begin and end on the path?
     const shape = () => {
-      const amp = 36 + 18 * Math.sin(Math.PI * p) + 10 * Math.sin(time * 0.35);
-      const phase = 0.6 + p * 2.2 - time * 0.5;
+      const amp = 30 + 18 * Math.sin(Math.PI * p);
+      const phase = 0.6 + p * 3.2;
       let d = '';
+      let run = 0, mid = 0, px = 0, py = 0;
       for (let i = 0; i <= 160; i++) {
         const u = i / 160, x = u * W;
-        const y = H / 2 + Math.sin(u * Math.PI * 3.2 + phase) * amp + Math.sin(u * Math.PI * 7.4 - time * 0.8 + 1.3) * amp * 0.28;
+        const y = H / 2 + Math.sin(u * Math.PI * 3.2 + phase) * amp + Math.sin(u * Math.PI * 7.4 + 1.3 - p * 2.4) * amp * 0.28;
+        if (i) run += Math.hypot(x - px, y - py);
+        if (i === 80) mid = run; // the screen's centre, measured along the line
+        px = x;
+        py = y;
         d += (i ? ' L ' : 'M ') + x.toFixed(1) + ' ' + y.toFixed(1);
       }
       pathRef.current?.setAttribute('d', d);
-      const view = Math.min(1, window.innerWidth / svgW);
-      const start = (1 - view) / 2 + 0.012; // the first word starts just inside the left edge of the screen
-      const len = textLen / W;
-      const end = start - len - 0.04; // …and the last word leaves past the left edge
-      textRef.current?.setAttribute('startOffset', ((start + (end - start) * p) * 100).toFixed(3) + '%');
+      // centred at rest; with scroll the sentence drifts gently to the left along its line
+      textRef.current?.setAttribute('startOffset', (mid - p * textLen * 0.3).toFixed(1));
     };
     const draw = (next: number) => {
       p = next;
       shape();
     };
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      time = (now - t0) / 1000;
-      shape();
-      raf = seen && !document.hidden ? requestAnimationFrame(tick) : 0;
-    };
-    const wake = () => {
-      if (!reduced && seen && !document.hidden && !raf) raf = requestAnimationFrame(tick);
-    };
-    const io = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      wake();
-    });
-    if (svgRef.current) io.observe(svgRef.current);
     measure();
     api.current = draw;
     draw(0);
-    wake();
     const onR = () => {
       measure();
       shape();
@@ -98,15 +92,11 @@ export function WaveSentence({ api }: { api: { current: ((p: number) => void) | 
     const ro = new ResizeObserver(onR);
     if (svgRef.current) ro.observe(svgRef.current);
     window.addEventListener('resize', onR);
-    document.addEventListener('visibilitychange', wake);
     document.fonts?.ready.then(onR);
     return () => {
       api.current = null;
-      cancelAnimationFrame(raf);
-      io.disconnect();
       ro.disconnect();
       window.removeEventListener('resize', onR);
-      document.removeEventListener('visibilitychange', wake);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -115,8 +105,8 @@ export function WaveSentence({ api }: { api: { current: ((p: number) => void) | 
     <div className="wave" lang="en" dir="ltr">
       <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={WAVE_SENTENCE} preserveAspectRatio="xMidYMid meet">
         <path id="wave-path" className="wave-guide" ref={pathRef} d={`M 0 ${H / 2} L ${W} ${H / 2}`} />
-        <text ref={textEl} className="wave-text" aria-hidden="true">
-          <textPath ref={textRef} href="#wave-path" startOffset="20%">
+        <text ref={textEl} className="wave-text" textAnchor="middle" aria-hidden="true">
+          <textPath ref={textRef} href="#wave-path" startOffset="1500">
             {WAVE_SENTENCE}
           </textPath>
         </text>

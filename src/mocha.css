@@ -1038,16 +1038,24 @@ html[dir='rtl'] .wkx-name {
   color: #968477;
 }
 
-/* a little more scroll for the words to play out */
+/* the three words in Arabic: the same heavy weight and colours, in the hero's Arabic face */
+.op-triad:lang(ar) {
+  font-family: 'Tajawal', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1.22;
+}
+
+/* more scroll, so the words arrive slowly */
 .ch-opening {
-  height: 520vh;
-  height: 520svh;
+  height: 600vh;
+  height: 600svh;
 }
 
 @media (max-width: 899px) {
   .ch-opening {
-    height: 460vh;
-    height: 460svh;
+    height: 540vh;
+    height: 540svh;
   }
 }
 
@@ -1058,5 +1066,16 @@ html[dir='rtl'] .wkx-name {
 
   .op-wave .wave-text {
     font-size: 38px;
+  }
+}
+
+/* the quote arrives without moving: a fade only */
+.op-wave.intro-3 {
+  animation-name: introFade;
+}
+
+@keyframes introFade {
+  from {
+    opacity: 0;
   }
 }

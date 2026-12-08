@@ -26,33 +26,31 @@ const WORK = 2; // analysis resolution, per unit
 
 type Dot = { x: number; y: number; r: number; t: number };
 
-/** thin a binary image to a one-pixel centre line (Zhang–Suen) */
+/** thin a binary image to a one-pixel centre line (Zhang–Suen); the image has a blank border */
 function thin(img: Uint8Array, w: number, h: number) {
-  const at = (x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : img[y * w + x]);
-  let changed = true;
+  let live: number[] = [];
+  for (let i = 0; i < w * h; i++) if (img[i]) live.push(i);
   const kill: number[] = [];
+  let changed = true;
   while (changed) {
     changed = false;
     for (let pass = 0; pass < 2; pass++) {
       kill.length = 0;
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
-          if (!img[y * w + x]) continue;
-          const p2 = at(x, y - 1), p3 = at(x + 1, y - 1), p4 = at(x + 1, y), p5 = at(x + 1, y + 1);
-          const p6 = at(x, y + 1), p7 = at(x - 1, y + 1), p8 = at(x - 1, y), p9 = at(x - 1, y - 1);
-          const b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
-          if (b < 2 || b > 6) continue;
-          const seq = [p2, p3, p4, p5, p6, p7, p8, p9, p2];
-          let a = 0;
-          for (let k = 0; k < 8; k++) if (!seq[k] && seq[k + 1]) a++;
-          if (a !== 1) continue;
-          if (pass === 0 ? p2 * p4 * p6 || p4 * p6 * p8 : p2 * p4 * p8 || p2 * p6 * p8) continue;
-          kill.push(y * w + x);
-        }
+      for (const i of live) {
+        if (!img[i]) continue;
+        const p2 = img[i - w], p3 = img[i - w + 1], p4 = img[i + 1], p5 = img[i + w + 1];
+        const p6 = img[i + w], p7 = img[i + w - 1], p8 = img[i - 1], p9 = img[i - w - 1];
+        const b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+        if (b < 2 || b > 6) continue;
+        const a = (!p2 && p3 ? 1 : 0) + (!p3 && p4 ? 1 : 0) + (!p4 && p5 ? 1 : 0) + (!p5 && p6 ? 1 : 0) + (!p6 && p7 ? 1 : 0) + (!p7 && p8 ? 1 : 0) + (!p8 && p9 ? 1 : 0) + (!p9 && p2 ? 1 : 0);
+        if (a !== 1) continue;
+        if (pass === 0 ? p2 * p4 * p6 || p4 * p6 * p8 : p2 * p4 * p8 || p2 * p6 * p8) continue;
+        kill.push(i);
       }
       if (kill.length) changed = true;
       for (const i of kill) img[i] = 0;
     }
+    live = live.filter((i) => img[i]);
   }
 }
 
@@ -79,10 +77,10 @@ function distance(ink: Uint8Array, w: number, h: number) {
 
 /** the pen's path: every centre-line point, with its stroke radius and the moment the pen reaches it */
 function trace(text: string): { dots: Dot[]; total: number } {
-  const w = CW * WORK, h = CH * WORK;
+  const fw = CW * WORK, fh = CH * WORK;
   const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
+  c.width = fw;
+  c.height = fh;
   const g = c.getContext('2d', { willReadFrequently: true })!;
   g.scale(WORK, WORK);
   g.font = `${SIZE}px ${FONT}`;
@@ -90,9 +88,21 @@ function trace(text: string): { dots: Dot[]; total: number } {
   g.textBaseline = 'alphabetic';
   g.fillStyle = '#000';
   g.fillText(text, CW / 2, BASE);
-  const px = g.getImageData(0, 0, w, h).data;
+  const px = g.getImageData(0, 0, fw, fh).data;
+  // work only on the ink's own box, with a blank border
+  let x0 = fw, y0 = fh, x1 = 0, y1 = 0;
+  for (let y = 0; y < fh; y++)
+    for (let x = 0; x < fw; x++)
+      if (px[(y * fw + x) * 4 + 3] > 70) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  if (x1 < x0) return { dots: [], total: 0 };
+  const ox = x0 - 2, oy = y0 - 2, w = x1 - x0 + 5, h = y1 - y0 + 5;
   const ink = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) ink[i] = px[i * 4 + 3] > 70 ? 1 : 0;
+  for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) ink[y * w + x] = px[((y + oy) * fw + x + ox) * 4 + 3] > 70 ? 1 : 0;
   const dist = distance(ink, w, h);
   const line = ink.slice();
   thin(line, w, h);
@@ -153,7 +163,7 @@ function trace(text: string): { dots: Dot[]; total: number } {
       // a nib starts a stroke a touch slower, then flows
       const u = P.len ? P.steps[k] / P.len : 1;
       const eased = u < 0.12 ? (u * u) / 0.24 : u - 0.06;
-      dots.push({ x: (i % w) / WORK, y: ((i / w) | 0) / WORK, r: (dist[i] + 1.4) / WORK, t: clock + (eased / 0.94) * dur });
+      dots.push({ x: ((i % w) + ox) / WORK, y: (((i / w) | 0) + oy) / WORK, r: (dist[i] + 1.4) / WORK, t: clock + (eased / 0.94) * dur });
     });
     clock += dur + LIFT;
   }
