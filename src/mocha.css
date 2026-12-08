@@ -933,3 +933,130 @@ html[dir='rtl'] .wkx-name {
     font-size: clamp(24px, 7vw, 30px);
   }
 }
+
+/* ============================================================
+   The opening, to the approved art direction
+   ============================================================ */
+
+/* the Arabic name: Tajawal Light, one line, #EAE0D4 */
+.ch-opening .op-id .wordmark {
+  font-family: 'Tajawal', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-weight: 300;
+  font-size: max(26px, calc(var(--fs-mark) * 0.62));
+  line-height: 1.5;
+  color: #eae0d4;
+  white-space: nowrap;
+  text-shadow: none;
+}
+
+.ch-opening .wm-caret {
+  background: #eae0d4;
+  box-shadow: none;
+}
+
+.ch-opening .op-eyebrow {
+  color: #c9b5a3;
+}
+
+/* the signature, signed by a pen: the canvas reaches past its box so no flourish is cut */
+.hero-sig {
+  position: relative;
+  display: block;
+  aspect-ratio: 640 / 210;
+  height: auto;
+}
+
+.hero-sig canvas {
+  position: absolute;
+  left: -6.25%;
+  top: -33.333%;
+  width: 112.5%;
+  height: 166.667%;
+  pointer-events: none;
+}
+
+/* the quote: small and soft */
+.op-wave .wave-text {
+  font-size: 21px;
+  fill: #b0a69d;
+  fill-opacity: 0.8;
+}
+
+/* the words that rise inside the portal */
+.op-words {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--portal-y, 50%);
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.op-triad,
+.op-beyond {
+  grid-area: 1 / 1;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  font-family: 'Arial Black', 'Arial', 'Helvetica Neue', Helvetica, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  font-kerning: normal;
+}
+
+.op-triad {
+  font-size: clamp(16px, calc(var(--portal-r, 150px) * 0.25), 42px);
+  line-height: 1.08;
+}
+
+.op-beyond {
+  font-size: clamp(14px, calc(var(--portal-r, 150px) * 0.2), 34px);
+  line-height: 1.1;
+  color: #eae0d4;
+}
+
+.op-triad span,
+.op-beyond span {
+  display: block;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+
+.op-triad span:nth-child(1) {
+  color: #eae0d4;
+}
+
+.op-triad span:nth-child(2) {
+  color: #c9b5a3;
+}
+
+.op-triad span:nth-child(3) {
+  color: #968477;
+}
+
+/* a little more scroll for the words to play out */
+.ch-opening {
+  height: 520vh;
+  height: 520svh;
+}
+
+@media (max-width: 899px) {
+  .ch-opening {
+    height: 460vh;
+    height: 460svh;
+  }
+}
+
+@media (max-width: 640px) {
+  .ch-opening .op-id .wordmark {
+    font-size: clamp(22px, 6.2vw, 27px);
+  }
+
+  .op-wave .wave-text {
+    font-size: 38px;
+  }
+}

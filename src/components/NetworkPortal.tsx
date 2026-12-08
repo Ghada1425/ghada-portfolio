@@ -117,16 +117,16 @@ void main() {
   gl_PointSize = aSize * uScale / -mv.z;
   vAlpha = aAlpha;
 }`;
-// a soft node: a gentle glow with a clear, small centre
+// a soft node in the particle colour (#EAE0D4): a faint, close glow round a clear, small centre
 const NODE_FS = /* glsl */ `
 varying float vAlpha;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
   if (d > 1.0) discard;
-  float body = exp(-d * d * 3.2);
-  float core = smoothstep(0.24, 0.0, d);
-  vec3 col = mix(vec3(0.84, 0.69, 0.52), vec3(1.0, 0.94, 0.85), core);
-  gl_FragColor = vec4(col * (body * 0.5 + core * 0.75) * vAlpha, 1.0);
+  float body = exp(-d * d * 4.5);
+  float core = smoothstep(0.26, 0.0, d);
+  vec3 col = vec3(0.918, 0.878, 0.831);
+  gl_FragColor = vec4(col * (body * 0.26 + core * 0.8) * vAlpha, 1.0);
 }`;
 const LINE_VS = /* glsl */ `
 attribute float aAlpha;
@@ -138,7 +138,7 @@ void main() {
 const LINE_FS = /* glsl */ `
 varying float vAlpha;
 void main() {
-  gl_FragColor = vec4(vec3(0.86, 0.72, 0.55) * vAlpha, 1.0);
+  gl_FragColor = vec4(vec3(0.690, 0.651, 0.616) * vAlpha, 1.0); // #B0A69D
 }`;
 
 const MAXSEG = 720; // connections drawn per frame, at most
@@ -204,6 +204,7 @@ function Network({ drive, look }: { drive: HaloDrive; look: Look }) {
   }, [gl]);
 
   const stage = useMemo(() => new Float32Array(PIECES), []);
+  const shared = useRef({ y: -1, r: -1 });
 
   useFrame((state) => {
     const { P, A } = parts;
@@ -230,6 +231,15 @@ function Network({ drive, look }: { drive: HaloDrive; look: Look }) {
     camera.lookAt(0, 0, -10);
     camera.setViewOffset(size.width, size.height, 0, (0.5 - at.name) * size.height, size.width, size.height);
     camera.updateProjectionMatrix();
+    // the words that appear inside the portal are centred on it, and sized to its clear inner ring (as it stands
+    // before the camera closes in, the smaller of the two)
+    const cy = Math.round(at.name * size.height), cr = Math.round(fit * ((RING - ROW) / OUTER) / 1.1 - 8);
+    if (cy !== shared.current.y || cr !== shared.current.r) {
+      const host = gl.domElement.closest('.op-stage') as HTMLElement | null;
+      host?.style.setProperty('--portal-y', `${cy}px`);
+      host?.style.setProperty('--portal-r', `${cr}px`);
+      shared.current = { y: cy, r: cr };
+    }
 
     // the nodes: drifting at rest, each settling onto its place in the lattice as its cluster gathers
     const FH = rest * tanY, FW = FH * (size.width / size.height);
@@ -337,7 +347,7 @@ function Network({ drive, look }: { drive: HaloDrive; look: Look }) {
 }
 
 /**
- * A halo of warm light far behind the lattice, round the name: a fine bright line with a soft glow, traced round as
+ * A fine line of light far behind the lattice, round the name, with barely any glow, traced round as
  * the portal closes; the rest of the page stays espresso.
  */
 function Backlight({ drive, reduced }: { drive: HaloDrive; reduced: boolean }) {
@@ -360,12 +370,12 @@ function Backlight({ drive, reduced }: { drive: HaloDrive; reduced: boolean }) {
             float px = fwidth(r);
             float line = 1.0 - smoothstep(0.0028, 0.0028 + px * 1.5, abs(r - uRing));
             float glow = exp(-pow((r - uRing) / 0.03, 2.0));
-            float halo = exp(-pow((r - uRing) / 0.16, 2.0));
             // drawn round from the top as the portal closes
             float sweep = mod(1.5707963 - a + 6.2831853, 6.2831853) / 6.2831853;
             float drawn = smoothstep(uDraw, uDraw - 0.14, sweep) * uShow; // a soft leading end
-            line *= drawn; glow *= drawn; halo *= uShow;
-            vec3 col = vec3(0.95, 0.78, 0.56) * line * 0.75 * breathe + vec3(0.78, 0.55, 0.33) * glow * 0.16 + vec3(0.55, 0.38, 0.24) * halo * 0.035;
+            line *= drawn; glow *= drawn;
+            // a fine line in the particle colour, with only a breath of the connection colour round it
+            vec3 col = vec3(0.918, 0.878, 0.831) * line * 0.24 * breathe + vec3(0.690, 0.651, 0.616) * glow * 0.035;
             gl_FragColor = vec4(col, 1.0);
           }`,
       }),
